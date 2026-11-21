@@ -1,37 +1,18 @@
-# poster-design-vue
+# 见形网站及管理端
 
-Vue 3 + Vite 前端项目。
+Vue3.5.17、Vue Router4.5.1、Axios1.10.0、Vite7.0.1。
 
-## 开发启动
-
-```bash
-npm install
-npm run dev      # 开发服务器 http://localhost:5173
-npm run build    # 生产构建（输出到 dist/）
-npm run preview  # 预览生产构建
+```sh
+npm ci
+npm run dev
+npm run build
 ```
 
-## 目录结构
+开发端口5173，/api通过Vite代理到本机8080；可用API_TARGET配置目标。
+生产dist需静态服务器提供SPA路由回退，并将/api代理到Java后端，不能依赖开发代理。
 
-```
-src/
-├── views/          # 页面视图
-│   ├── main/       # 首页
-│   ├── login-register/  # 登录 / 注册
-│   ├── competition/     # 竞赛列表与详情
-│   ├── competitionjudge/ # 评委评审
-│   ├── personal-center/  # 个人中心
-│   ├── admin/           # 管理后台
-│   ├── inform/          # 公告新闻
-│   └── aboutUs/         # 关于我们
-├── apis/           # Axios 接口封装
-├── stores/         # Pinia 状态管理
-├── router/         # Vue Router 路由
-├── components/     # 全局公共组件
-├── directives/     # 自定义指令
-└── utils/          # 工具函数
-```
+src/views包含赛事发现、详情与投稿、Login、个人参赛、评委工作台和admin管理页；
+src/components包含团队管理、公告、后台导航和受控图片组件。
+当前无Pinia、Element Plus、ECharts、Tailwind依赖，历史无效公共index已归档。
 
-## 接口代理
-
-开发环境默认代理到 `http://localhost:8080`，可在 [vite.config.js](vite.config.js) 中修改 `server.proxy` 配置。
+详见工程根目录README、docs/api.md、docs/运行与验收.md。

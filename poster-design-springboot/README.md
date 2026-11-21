@@ -1,42 +1,13 @@
-# poster-design-springboot
+# Java 后端
 
-Spring Boot 3 后端服务，采用 Maven 多模块结构。
+Java 17 / Spring Boot 3.5.7 / MyBatis / MySQL 8，Maven多模块。
 
-## 模块说明
+- common：业务异常等通用组件。
+- model：经过Jakarta Validation校验的请求记录。
+- server：Security、Controller、事务Service、MyBatis访问及14项MySQL集成测试。
 
-| 模块 | 说明 |
-|------|------|
-| `common` | 通用组件：全局配置、拦截器、异常处理、JWT、MinIO/OSS/SMS 工具类 |
-| `model` | 数据模型：Entity、DTO、VO、枚举 |
-| `server` | 业务逻辑与 REST 接口，Controller → Service → Mapper 三层架构 |
-
-## 接口文档
-
-启动后访问：`http://localhost:8080/doc.html`（Knife4j / OpenAPI 3）
-
-## 配置说明
-
-`server/src/main/resources/application.yaml` 使用环境变量占位符，本地开发请创建 `application-local.yaml` 覆盖敏感配置，该文件已加入 `.gitignore`，不会提交到版本库。
-
-```yaml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/poster_design?...
-    username: root
-    password: your-password
-
-  data:
-    redis:
-      sentinel:
-        master: mymaster
-        nodes:
-          - localhost:27001
-      password: your-redis-password
-
-govy:
-  minio:
-    endpoint: http://localhost:9000
-    access-key: your-access-key
-    secret-key: your-secret-key
-    bucket-name: poster-design
-```
+当前不依赖Redis、MinIO、云短信或Knife4j，也没有/doc.html接口文档页。
+完整接口见[API](../docs/api.md)，运行见[运行与验收](../docs/运行与验收.md)。
+配置在server/src/main/resources/application.yaml，密码和JWT密钥由环境变量注入。
+先准备数据库并执行sql/schema.sql，再通过工程根目录tools/manage.py构建和启动。
+Spring Boot3采用Jakarta体系，不把可执行JAR当作Tomcat8兼容WAR。

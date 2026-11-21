@@ -1,64 +1,30 @@
-import axios from "axios";
-import { ElMessage } from "element-plus";
-import { useTokenStore } from "@/stores/token";
-import router from "../router";
-
-/* const instance = axios.create({
-    baseURL: "http://localhost:8080"
-}); */
-
-const instance = axios.create({
-  baseURL: "/api",
-});
-
-// 添加请求拦截器
-instance.interceptors.request.use(
-  (config) => {
-    // 在发送请求之前做些什么
-    // 添加token
-    // 解决跨域问题
-    // axios.defaults.withCredentials = true;
-    const jwt = localStorage.getItem("jwt");
-    if (jwt) {
-      config.headers["Authentication"] = jwt;
-    }
-    // console.log(config.headers.Authentication);
-    /* const tokenStore = useTokenStore();
-        // console.log(tokenStore.token)
-        if (tokenStore.token) {
-            config.headers.Authorization = tokenStore.token;
-            config.headers.Authorization = "eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiLmuLjpvpnlqIEifQ.ilMGoU47wjBk7d5NTv8HM_v0K1ce_4LKJ4ZfU3WHr9w";
-        }
-        console.log(config.headers.Authorization)*/
-    return config;
-  },
-  (error) => {
-    // 对请求错误做些什么
-    return Promise.reject(error);
-  }
-);
-
-// 添加响应拦截器
-instance.interceptors.response.use(
-  (response) => {
-    if (response.data.code === 1) {
-      return response.data;
-    }
-
-    // 如果状态码为0，则将错误信息显示到页面上
-    ElMessage.error(response.data.msg ? response.data.msg : "服务异常");
-    return Promise.reject(response);
-  },
-  (error) => {
-    if (error.response.status == 401) {
-      //提示信息
-      ElMessage.error("登录超时，请重新登录");
-      //跳转登录页面
-      router.push("/login");
-    }
-    ElMessage.error("服务异常");
-    return Promise.reject(error);
-  }
-);
-
-export default instance;
+import axios from 'axios'
+import { reactive } from 'vue'
+function stored(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+export const auth=reactive({token:stored('jianxing.token',''),user:stored('jianxing.user',null)})
+export const notice=reactive({message:'',kind:'info'})
+let timer
+export function notify(message,kind='info'){notice.message=message;notice.kind=kind;clearTimeout(timer);timer=setTimeout(()=>notice.message='',4500)}
+export function session(data){auth.token=data?.token||'';auth.user=data?.user||null;try{localStorage.setItem('jianxing.token',JSON.stringify(auth.token));localStorage.setItem('jianxing.user',JSON.stringify(auth.user))}catch{}}
+const api=axios.create({baseURL:'/api',timeout:15000})
+// Retry only anonymous-safe reads, never submissions or state-changing calls.
+function publicRead(config){return (!config.method||config.method.toLowerCase()==='get')&&/^\/competitions(?:\/recommendations|\/\d+(?:\/(?:results|announcements))?)?$/.test((config.url||'').split('?')[0])}
+api.interceptors.request.use(config=>{
+ if(auth.token&&!config.url?.startsWith('/auth/'))config.headers.Authorization=`Bearer ${auth.token}`
+ else config.headers.delete?.('Authorization')
+ return config
+})
+api.interceptors.response.use(response=>response.data,error=>{
+ const config=error.config||{},sentToken=config.headers?.Authorization
+ if(error.response?.status===401&&sentToken){
+  if(sentToken===`Bearer ${auth.token}`){session(null);if(!publicRead(config))window.dispatchEvent(new Event('session-expired'))}
+  if(publicRead(config)&&!config.guestRetry){config.guestRetry=true;config.headers.delete?.('Authorization');return api.request(config)}
+ }
+ const message=error.response?.data?.message||(error.response?.status===403?'没有访问权限':error.response?.status===401?'请重新登录':'网络连接失败，请稍后重试')
+ if(!config.silent)notify(message,'error')
+ return Promise.reject(error)
+})
+export const imageUrl=id=>`/api/files/${id}`
+export const statusName={DRAFT:'草稿',OPEN:'征集中',JUDGING:'评审中',PUBLISHED:'已公布'}
+export const dateText=value=>value?String(value).slice(0,10).replaceAll('-','.'):''
+export default api

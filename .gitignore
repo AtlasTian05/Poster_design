@@ -80,3 +80,13 @@ build/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# Private runtime and generated documents
+.local/
+.runtime/
+uploads/
+__pycache__/
+*.pyc
+
+# Do not distribute workstation-specific IDE connection settings
+.idea/
