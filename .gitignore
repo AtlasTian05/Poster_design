@@ -90,3 +90,6 @@ __pycache__/
 
 # Do not distribute workstation-specific IDE connection settings
 .idea/
+
+# Vite and UniApp generated cache
+.vite/
