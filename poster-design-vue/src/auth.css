@@ -20,7 +20,6 @@
 .auth-input-wrap input::placeholder{color:var(--muted)}.auth-input-wrap input:focus{outline:none}
 .password-toggle{display:grid;place-items:center;background:transparent;color:var(--muted);padding:11px;margin-right:-7px;border-radius:3px}
 .password-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4}
-.auth-field-help{font-size:13px;color:var(--muted);margin-top:-8px;line-height:1.7}
 .auth-inline-error{display:flex;align-items:center;gap:9px;padding:12px;background:var(--danger-soft);color:var(--danger);font-size:14px;line-height:1.7}
 .auth-inline-error>span{border:1px solid currentColor;display:grid;place-items:center;border-radius:50%;width:17px;height:17px;flex-shrink:0;font-size:12px}
 .auth-submit{display:flex;align-items:center;justify-content:center;gap:16px;min-height:50px;background:var(--accent);color:var(--on-accent);border-radius:3px;font-size:15px;font-weight:600;margin-top:4px}
@@ -30,4 +29,4 @@
 .auth-switch-line button{display:flex;align-items:center;gap:6px;background:transparent;color:var(--accent);font-size:13px;padding:10px 5px;min-height:44px}
 .auth-card-footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
 @media(max-width:1000px){.auth-screen{padding:30px 24px}.auth-card{padding-inline:28px}}
-@media(max-width:700px){.auth-screen{padding:24px 16px}.auth-layout{grid-template-columns:1fr;min-height:0}.auth-visual{height:160px}.auth-photo{object-position:center 42%}.auth-card{padding:20px 24px;gap:24px}.auth-card-content{max-width:400px}.auth-card-content h2{font-size:27px}.auth-input-wrap input{font-size:16px}}
+@media(max-width:700px){.auth-screen{padding:18px 16px}.auth-layout{grid-template-columns:1fr;min-height:0}.auth-visual{height:126px}.auth-photo{object-position:center 42%}.auth-card{padding:16px 24px;gap:18px}.auth-small-brand{margin-bottom:17px}.auth-card-content{max-width:400px}.auth-card-content h2{font-size:27px;margin-bottom:19px}.auth-fields{gap:16px}.auth-switch-line{margin-top:10px}.auth-input-wrap input{font-size:16px}}

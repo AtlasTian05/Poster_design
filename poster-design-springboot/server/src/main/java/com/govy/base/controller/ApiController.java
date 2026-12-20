@@ -31,4 +31,5 @@ public class ApiController {
  @PutMapping("/admin/competitions/{cid}/works/{wid}/assignments") public Object assign(@PathVariable long cid,@PathVariable long wid,@RequestBody @Valid Assign r){competitions.assign(cid,wid,r);return Map.of("message","评委已分配");}
  @GetMapping("/admin/competitions/{id}/result-preview") public Object preview(@PathVariable long id){return results.preview(id);}
  @PostMapping("/admin/competitions/{id}/publish") public Object publish(@PathVariable long id){results.publish(id);return Map.of("message","结果已发布");}
+ @PostMapping("/admin/competitions/{id}/apply-award-rules") public Object awards(@PathVariable long id){return Map.of("updated",results.applyAwardRules(id));}
 }

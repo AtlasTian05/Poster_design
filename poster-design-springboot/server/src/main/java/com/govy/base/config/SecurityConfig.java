@@ -33,12 +33,17 @@ public class SecurityConfig {
   http.csrf(c->c.disable()).cors(c->{}).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
   http.authorizeHttpRequests(a->a.requestMatchers("/api/auth/**","/api/health").permitAll()
    .requestMatchers("/api/competitions/*/team","/api/competitions/*/team/**","/api/me/teams").hasRole("PARTICIPANT")
-   .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/competitions/**","/api/files/**").permitAll()
+   .requestMatchers("/api/gallery/*/like").authenticated()
+   .requestMatchers("/api/me/team-invitations/**").hasRole("PARTICIPANT")
+   .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/competitions/**","/api/files/**","/api/gallery/**","/api/news/**","/api/public-announcements/**").permitAll()
    .requestMatchers("/api/admin/**").hasRole("ADMIN").requestMatchers("/api/judge/**").hasRole("JUDGE")
    .requestMatchers("/api/me/entries/**").hasRole("PARTICIPANT").anyRequest().authenticated());
   http.oauth2ResourceServer(o->o.jwt(j->j.jwtAuthenticationConverter(jwt->{
-   var u=db.one("SELECT id,role,enabled FROM users WHERE id=#{id}","id",jwt.getSubject());
+   var u=db.one("SELECT u.id,u.role,u.enabled,COALESCE(p.credential_version,0) credential_version FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id WHERE u.id=#{id}","id",jwt.getSubject());
    if(u==null||((Number)u.get("enabled")).intValue()!=1)throw new OAuth2AuthenticationException(new OAuth2Error("invalid_token"));
+   Object version = jwt.getClaims().getOrDefault("credential_version", 0);
+   if (!(version instanceof Number n) || n.longValue() != Database.id(u, "credential_version"))
+    throw new OAuth2AuthenticationException(new OAuth2Error("invalid_token"));
    return new JwtAuthenticationToken(jwt,List.of(new SimpleGrantedAuthority("ROLE_"+u.get("role"))));
   })));return http.build();
  }

@@ -48,22 +48,91 @@
         "navigationBarTitleText": "我的队伍",
         "enablePullDownRefresh": false
       }
+    },
+    {
+      "path": "pages/gallery/index",
+      "style": {
+        "navigationBarTitleText": "作品展",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/artwork/index",
+      "style": {
+        "navigationBarTitleText": "作品详情",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/favorites/index",
+      "style": {
+        "navigationBarTitleText": "我的收藏",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/inbox/index",
+      "style": {
+        "navigationBarTitleText": "消息中心",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/settings/index",
+      "style": {
+        "navigationBarTitleText": "服务器连接设置",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/updates/index",
+      "style": {
+        "navigationBarTitleText": "新闻与公告"
+      }
+    },
+    {
+      "path": "pages/invitations/index",
+      "style": {
+        "navigationBarTitleText": "组队邀请"
+      }
+    },
+    {
+      "path": "pages/account/index",
+      "style": {
+        "navigationBarTitleText": "个人资料"
+      }
+    },
+    {
+      "path": "pages/certificates/index",
+      "style": {
+        "navigationBarTitleText": "我的证书"
+      }
+    },
+    {
+      "path": "pages/sms/index",
+      "style": {
+        "navigationBarTitleText": "短信验证"
+      }
     }
   ],
   "globalStyle": {
-    "navigationBarTextStyle": "black",
-    "navigationBarBackgroundColor": "#f3f0e8",
-    "backgroundColor": "#f3f0e8"
+    "navigationBarTextStyle": "white",
+    "navigationBarBackgroundColor": "#101923",
+    "backgroundColor": "#f4f6f9"
   },
   "tabBar": {
-    "color": "#66685d",
-    "selectedColor": "#a63824",
-    "backgroundColor": "#fcfaf5",
+    "color": "#526174",
+    "selectedColor": "#2355c5",
+    "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
       {
         "pagePath": "pages/home/index",
         "text": "发现"
+      },
+      {
+        "pagePath": "pages/gallery/index",
+        "text": "作品展"
       },
       {
         "pagePath": "pages/mine/index",

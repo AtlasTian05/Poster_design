@@ -1,7 +1,7 @@
 <script setup>
 import {ref,watch,computed} from 'vue'
 import {onLoad,onBackPress} from '@dcloudio/uni-app'
-import {auth,request,upload,loginRequired} from '../../api'
+import {auth,network,request,upload,loginRequired} from '../../api'
 import PosterImage from '../../components/PosterImage.vue'
 const cid=ref(''),eid=ref(''),title=ref(''),description=ref(''),fileId=ref(null),busy=ref(false),uploading=ref(false),ready=ref(false),draft=ref(null),stored=ref(false),failed=ref(false)
 let key='',baseline='',committed=false,allowLeave=false
@@ -16,7 +16,7 @@ async function load(){
  try{
   if(!cid.value&&!eid.value)throw Error('缺少赛事信息')
   if(eid.value){const list=await request('/me/entries');const item=list.find(x=>String(x.entry_id)===eid.value);if(!item||!Number(item.can_edit))throw Error('无法修改此参赛记录');title.value=item.title;description.value=item.description;fileId.value=item.file_id}
-  baseline=JSON.stringify(payload());key=`jianxing.draft.${auth.user?.id}.${cid.value}.${eid.value||'new'}`
+  baseline=JSON.stringify(payload());key=`jianxing.draft.${encodeURIComponent(network.base)}.${auth.user?.id}.${cid.value}.${eid.value||'new'}`
   try{const d=uni.getStorageSync(key);if(d&&typeof d.title==='string'&&typeof d.description==='string'&&(d.fileId==null||Number.isInteger(d.fileId)))draft.value=d}catch{}
   ready.value=true
  }catch(e){failed.value=true;uni.showToast({title:e.message||'作品暂时无法加载',icon:'none'})}

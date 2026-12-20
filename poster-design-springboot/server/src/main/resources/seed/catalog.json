@@ -1,0 +1,848 @@
+{
+  "fictional": true,
+  "version": 4,
+  "users": [
+    {
+      "username": "admin",
+      "displayName": "赛事管理",
+      "role": "ADMIN"
+    },
+    {
+      "username": "student",
+      "displayName": "山禾",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "student2",
+      "displayName": "青石",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "judge1",
+      "displayName": "评审甲",
+      "role": "JUDGE"
+    },
+    {
+      "username": "judge2",
+      "displayName": "评审乙",
+      "role": "JUDGE"
+    },
+    {
+      "username": "demo_artist01",
+      "displayName": "林间",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist02",
+      "displayName": "知夏",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist03",
+      "displayName": "云川",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist04",
+      "displayName": "南星",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist05",
+      "displayName": "听澜",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist06",
+      "displayName": "序白",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist07",
+      "displayName": "映禾",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist08",
+      "displayName": "书遥",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist09",
+      "displayName": "星野",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist10",
+      "displayName": "见山",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist11",
+      "displayName": "栖迟",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist12",
+      "displayName": "远舟",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist13",
+      "displayName": "鹿鸣",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist14",
+      "displayName": "拾青",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist15",
+      "displayName": "望舒",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist16",
+      "displayName": "初晴",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist17",
+      "displayName": "木棉",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_artist18",
+      "displayName": "时雨",
+      "role": "PARTICIPANT"
+    },
+    {
+      "username": "demo_judge3",
+      "displayName": "文字与版式评审",
+      "role": "JUDGE"
+    },
+    {
+      "username": "demo_judge4",
+      "displayName": "图形与叙事评审",
+      "role": "JUDGE"
+    }
+  ],
+  "competitions": [
+    {
+      "title": "城市共生 · 公益海报征集",
+      "category": "公益",
+      "status": "OPEN",
+      "deadlineDays": -1,
+      "description": "把步行、骑行与街角绿地串成一张共同生活的网络。以一个具体的城市公共空间为切入口，表现不同年龄、能力与生活方式的人如何平等共享城市。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-01.png",
+      "featured": false,
+      "legacyId": 1,
+      "works": [
+        {
+          "title": "共生的切面",
+          "owner": "student",
+          "description": "《共生的切面》回应“城市共生”的创作主题。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。",
+          "file": "catalog-work-01.png",
+          "audit": "APPROVED",
+          "score": 92,
+          "legacyWorkId": 4
+        }
+      ]
+    },
+    {
+      "title": "字里江南 · 字体设计季",
+      "category": "字体",
+      "status": "OPEN",
+      "deadlineDays": 2,
+      "description": "从桥、窗、船、雨与街巷的形态提炼汉字笔画。作品须包含原创标题字及其在海报上的应用，并在说明中交代字形构造和阅读顺序。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-02.png",
+      "featured": false,
+      "legacyId": 2,
+      "works": [
+        {
+          "title": "江南的留白",
+          "owner": "student",
+          "description": "《江南的留白》回应“字里江南”的创作主题。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。",
+          "file": "catalog-work-02.png",
+          "audit": "APPROVED",
+          "score": 92,
+          "legacyWorkId": 5
+        }
+      ]
+    },
+    {
+      "title": "绿色回响 · 可持续视觉",
+      "category": "公益",
+      "status": "PUBLISHED",
+      "deadlineDays": -17,
+      "description": "围绕循环材料与低碳生活，将难以感知的资源消耗转化为可以理解的日常视觉。避免空泛口号，选择修补、回收或减少一次性用品中的一个场景。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-03.png",
+      "featured": false,
+      "legacyId": 3,
+      "works": [
+        {
+          "title": "共生的呼吸",
+          "owner": "student2",
+          "description": "《共生的呼吸》回应“绿色回响”的创作主题。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。",
+          "file": "catalog-work-03.png",
+          "audit": "APPROVED",
+          "score": 92,
+          "legacyWorkId": 1
+        }
+      ]
+    },
+    {
+      "title": "光影之间 · 影像海报展",
+      "category": "影像",
+      "status": "PUBLISHED",
+      "deadlineDays": -17,
+      "description": "以自然光、投影或反射记录日常空间中的时间变化。可使用原创摄影与图形拼贴，强调影像来源、明暗关系与视觉叙事，不接受他人摄影直接套字。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-04.png",
+      "featured": false,
+      "legacyId": 4,
+      "works": [
+        {
+          "title": "在光中相遇",
+          "owner": "student2",
+          "description": "《在光中相遇》回应“光影之间”的创作主题。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。",
+          "file": "catalog-work-04.png",
+          "audit": "APPROVED",
+          "score": 92,
+          "legacyWorkId": 2
+        },
+        {
+          "title": "光的切面",
+          "owner": "student",
+          "description": "《光的切面》回应“光影之间”的创作主题。将观察记录拆解为线、面与间隔，再重新编排成稳定的视觉秩序。图形并非现成素材拼贴，而是围绕主题逐步推演的结果。",
+          "file": "catalog-work-05.png",
+          "audit": "APPROVED",
+          "score": 88,
+          "legacyWorkId": 3
+        }
+      ]
+    },
+    {
+      "title": "校园新声 · 青年创意计划",
+      "category": "校园",
+      "status": "OPEN",
+      "deadlineDays": 11,
+      "description": "从图书馆、社团、运动场或宿舍公共空间出发，表达一种可实施的校园生活改进。用清晰的视觉叙事呈现问题、行动与改变。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-05.png",
+      "featured": false,
+      "legacyId": 5,
+      "works": []
+    },
+    {
+      "title": "纸上山海 · 文化海报设计",
+      "category": "文化",
+      "status": "OPEN",
+      "deadlineDays": 14,
+      "description": "以地方地貌、民间纹样或口述故事为素材，重新组织传统文化与当代阅读之间的关系。请在说明中标注参考线索，避免照搬现有文创图案。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-06.png",
+      "featured": true,
+      "legacyId": 6,
+      "works": []
+    },
+    {
+      "title": "共创未来 · 青年视觉设计赛",
+      "category": "校园",
+      "status": "PUBLISHED",
+      "deadlineDays": -15,
+      "description": "以未来校园为主题完成一张可被讨论、被使用的视觉提案。欢迎个人创作与团队合作，说明须区分创意来源、图形推演与最终应用。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-07.png",
+      "featured": false,
+      "legacyId": 7,
+      "works": [
+        {
+          "title": "未来的共同切面",
+          "owner": "demo_artist01",
+          "description": "《未来的共同切面》回应“共创未来”的创作主题。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。",
+          "file": "catalog-work-06.png",
+          "audit": "APPROVED",
+          "score": 92,
+          "legacyWorkId": 6,
+          "teamMembers": [
+            "demo_artist01",
+            "demo_artist02"
+          ],
+          "teamName": "观形共创"
+        }
+      ]
+    },
+    {
+      "title": "节气有形 · 东方时序海报季",
+      "category": "文化",
+      "status": "PUBLISHED",
+      "deadlineDays": -24,
+      "description": "从一个节气的气候、物候和生活记忆出发，创作具有当代视觉语言的海报。避免二十四节气符号堆叠，突出时间、感官与地域经验的联系。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-08.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "白露落在纸上",
+          "owner": "demo_artist04",
+          "description": "《白露落在纸上》从“从一个节气的气候、物候和生活记忆出发，创作具有当代视觉语言的海报”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第8组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-07.png",
+          "audit": "APPROVED",
+          "score": 94.39,
+          "teamMembers": [
+            "demo_artist04",
+            "demo_artist13"
+          ],
+          "teamName": "节气创作组"
+        },
+        {
+          "title": "春分的两种尺度",
+          "owner": "demo_artist05",
+          "description": "《春分的两种尺度》从“从一个节气的气候、物候和生活记忆出发，创作具有当代视觉语言的海报”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第8组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-08.png",
+          "audit": "APPROVED",
+          "score": 92.29
+        },
+        {
+          "title": "夏至未央",
+          "owner": "demo_artist06",
+          "description": "《夏至未央》从“从一个节气的气候、物候和生活记忆出发，创作具有当代视觉语言的海报”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第8组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-09.png",
+          "audit": "APPROVED",
+          "score": 90.19
+        },
+        {
+          "title": "霜降之前的红",
+          "owner": "demo_artist07",
+          "description": "《霜降之前的红》从“从一个节气的气候、物候和生活记忆出发，创作具有当代视觉语言的海报”出发。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。本作品采用第8组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-10.png",
+          "audit": "APPROVED",
+          "score": 88.09
+        },
+        {
+          "title": "冬藏一束光",
+          "owner": "demo_artist08",
+          "description": "《冬藏一束光》从“从一个节气的气候、物候和生活记忆出发，创作具有当代视觉语言的海报”出发。将观察记录拆解为线、面与间隔，再重新编排成稳定的视觉秩序。图形并非现成素材拼贴，而是围绕主题逐步推演的结果。本作品采用第8组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-11.png",
+          "audit": "APPROVED",
+          "score": 85.99
+        }
+      ]
+    },
+    {
+      "title": "无障碍的一天 · 包容性设计征集",
+      "category": "公益",
+      "status": "PUBLISHED",
+      "deadlineDays": -22,
+      "description": "描绘一条真实可理解的无障碍生活路径，以导向、信息层级或公共设施为主题。注重对比度、可读性和尊重主体的表达，不将残障处境作为猎奇素材。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-09.png",
+      "featured": true,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "每一道门都打开",
+          "owner": "demo_artist07",
+          "description": "《每一道门都打开》从“描绘一条真实可理解的无障碍生活路径，以导向、信息层级或公共设施为主题”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第9组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-12.png",
+          "audit": "APPROVED",
+          "score": 94.16,
+          "teamMembers": [
+            "demo_artist07",
+            "demo_artist16"
+          ],
+          "teamName": "无障创作组"
+        },
+        {
+          "title": "不用声音也能到达",
+          "owner": "demo_artist08",
+          "description": "《不用声音也能到达》从“描绘一条真实可理解的无障碍生活路径，以导向、信息层级或公共设施为主题”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第9组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-13.png",
+          "audit": "APPROVED",
+          "score": 92.06
+        },
+        {
+          "title": "共同的高度",
+          "owner": "demo_artist09",
+          "description": "《共同的高度》从“描绘一条真实可理解的无障碍生活路径，以导向、信息层级或公共设施为主题”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第9组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-14.png",
+          "audit": "APPROVED",
+          "score": 89.96
+        },
+        {
+          "title": "让路标慢下来",
+          "owner": "demo_artist10",
+          "description": "《让路标慢下来》从“描绘一条真实可理解的无障碍生活路径，以导向、信息层级或公共设施为主题”出发。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。本作品采用第9组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-15.png",
+          "audit": "APPROVED",
+          "score": 87.86
+        },
+        {
+          "title": "城市没有旁观者",
+          "owner": "demo_artist11",
+          "description": "《城市没有旁观者》从“描绘一条真实可理解的无障碍生活路径，以导向、信息层级或公共设施为主题”出发。将观察记录拆解为线、面与间隔，再重新编排成稳定的视觉秩序。图形并非现成素材拼贴，而是围绕主题逐步推演的结果。本作品采用第9组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-16.png",
+          "audit": "APPROVED",
+          "score": 85.76
+        }
+      ]
+    },
+    {
+      "title": "字的骨骼 · 实验汉字设计展",
+      "category": "字体",
+      "status": "PUBLISHED",
+      "deadlineDays": -20,
+      "description": "将汉字的结构、笔势与空间关系转化为实验性的视觉系统。提交海报同时说明字形推演方法，兼顾识别性与表达性，不以现成字体变形代替原创。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-10.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "横竖之间有风",
+          "owner": "demo_artist10",
+          "description": "《横竖之间有风》从“将汉字的结构、笔势与空间关系转化为实验性的视觉系统”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第10组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-17.png",
+          "audit": "APPROVED",
+          "score": 93.93,
+          "teamMembers": [
+            "demo_artist10",
+            "demo_artist01"
+          ],
+          "teamName": "字的创作组"
+        },
+        {
+          "title": "折笔成山",
+          "owner": "demo_artist11",
+          "description": "《折笔成山》从“将汉字的结构、笔势与空间关系转化为实验性的视觉系统”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第10组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-18.png",
+          "audit": "APPROVED",
+          "score": 91.83
+        },
+        {
+          "title": "一字一座城",
+          "owner": "demo_artist12",
+          "description": "《一字一座城》从“将汉字的结构、笔势与空间关系转化为实验性的视觉系统”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第10组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-19.png",
+          "audit": "APPROVED",
+          "score": 89.73
+        },
+        {
+          "title": "点的重量",
+          "owner": "demo_artist13",
+          "description": "《点的重量》从“将汉字的结构、笔势与空间关系转化为实验性的视觉系统”出发。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。本作品采用第10组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-20.png",
+          "audit": "APPROVED",
+          "score": 87.63
+        },
+        {
+          "title": "留白也是笔画",
+          "owner": "demo_artist14",
+          "description": "《留白也是笔画》从“将汉字的结构、笔势与空间关系转化为实验性的视觉系统”出发。将观察记录拆解为线、面与间隔，再重新编排成稳定的视觉秩序。图形并非现成素材拼贴，而是围绕主题逐步推演的结果。本作品采用第10组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-21.png",
+          "audit": "APPROVED",
+          "score": 85.53
+        }
+      ]
+    },
+    {
+      "title": "蓝色边界 · 海洋保护主题赛",
+      "category": "公益",
+      "status": "PUBLISHED",
+      "deadlineDays": -18,
+      "description": "聚焦海洋塑料、海岸生态或海洋声音中的一个具体议题。以因果关系清楚、视觉尺度准确的方式表达人与海洋的联系。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-11.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "潮线之外",
+          "owner": "demo_artist13",
+          "description": "《潮线之外》从“聚焦海洋塑料、海岸生态或海洋声音中的一个具体议题”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第11组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-22.png",
+          "audit": "APPROVED",
+          "score": 93.7,
+          "teamMembers": [
+            "demo_artist13",
+            "demo_artist04"
+          ],
+          "teamName": "蓝色创作组"
+        },
+        {
+          "title": "一片海的呼吸",
+          "owner": "demo_artist14",
+          "description": "《一片海的呼吸》从“聚焦海洋塑料、海岸生态或海洋声音中的一个具体议题”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第11组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-23.png",
+          "audit": "APPROVED",
+          "score": 91.6
+        },
+        {
+          "title": "漂流物的归途",
+          "owner": "demo_artist15",
+          "description": "《漂流物的归途》从“聚焦海洋塑料、海岸生态或海洋声音中的一个具体议题”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第11组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-24.png",
+          "audit": "APPROVED",
+          "score": 89.5
+        },
+        {
+          "title": "把蓝色还给海",
+          "owner": "demo_artist16",
+          "description": "《把蓝色还给海》从“聚焦海洋塑料、海岸生态或海洋声音中的一个具体议题”出发。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。本作品采用第11组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-25.png",
+          "audit": "APPROVED",
+          "score": 87.4
+        },
+        {
+          "title": "浪花不是边界",
+          "owner": "demo_artist17",
+          "description": "《浪花不是边界》从“聚焦海洋塑料、海岸生态或海洋声音中的一个具体议题”出发。将观察记录拆解为线、面与间隔，再重新编排成稳定的视觉秩序。图形并非现成素材拼贴，而是围绕主题逐步推演的结果。本作品采用第11组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-26.png",
+          "audit": "APPROVED",
+          "score": 85.3
+        }
+      ]
+    },
+    {
+      "title": "夜行记 · 城市影像创作展",
+      "category": "影像",
+      "status": "PUBLISHED",
+      "deadlineDays": -16,
+      "description": "通过原创影像与图形记录夜间城市的光、劳动与公共生活。注意被拍摄者隐私，突出夜间色温、空间层次与叙事节奏。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-12.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "末班车的灯",
+          "owner": "demo_artist16",
+          "description": "《末班车的灯》从“通过原创影像与图形记录夜间城市的光、劳动与公共生活”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第12组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-27.png",
+          "audit": "APPROVED",
+          "score": 93.47,
+          "teamMembers": [
+            "demo_artist16",
+            "demo_artist07"
+          ],
+          "teamName": "夜行创作组"
+        },
+        {
+          "title": "路灯下的剧场",
+          "owner": "demo_artist17",
+          "description": "《路灯下的剧场》从“通过原创影像与图形记录夜间城市的光、劳动与公共生活”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第12组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-28.png",
+          "audit": "APPROVED",
+          "score": 91.37
+        },
+        {
+          "title": "夜市的色温",
+          "owner": "demo_artist18",
+          "description": "《夜市的色温》从“通过原创影像与图形记录夜间城市的光、劳动与公共生活”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第12组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-29.png",
+          "audit": "APPROVED",
+          "score": 89.27
+        },
+        {
+          "title": "窗口里的星河",
+          "owner": "demo_artist01",
+          "description": "《窗口里的星河》从“通过原创影像与图形记录夜间城市的光、劳动与公共生活”出发。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。本作品采用第12组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-30.png",
+          "audit": "APPROVED",
+          "score": 87.17
+        },
+        {
+          "title": "凌晨四点的街角",
+          "owner": "demo_artist02",
+          "description": "《凌晨四点的街角》从“通过原创影像与图形记录夜间城市的光、劳动与公共生活”出发。将观察记录拆解为线、面与间隔，再重新编排成稳定的视觉秩序。图形并非现成素材拼贴，而是围绕主题逐步推演的结果。本作品采用第12组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-31.png",
+          "audit": "APPROVED",
+          "score": 85.07
+        }
+      ]
+    },
+    {
+      "title": "校园印记 · 毕业视觉设计赛",
+      "category": "校园",
+      "status": "PUBLISHED",
+      "deadlineDays": -14,
+      "description": "围绕毕业记忆中的一个地点、一件物品或一次相遇，创作可应用于校园展览的视觉作品。拒绝批量模板，展示叙事与视觉形式之间的关系。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-13.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "最后一次铃响",
+          "owner": "demo_artist01",
+          "description": "《最后一次铃响》从“围绕毕业记忆中的一个地点、一件物品或一次相遇，创作可应用于校园展览的视觉作品”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第13组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-32.png",
+          "audit": "APPROVED",
+          "score": 93.24,
+          "teamMembers": [
+            "demo_artist01",
+            "demo_artist10"
+          ],
+          "teamName": "校园创作组"
+        },
+        {
+          "title": "走廊里的四季",
+          "owner": "demo_artist02",
+          "description": "《走廊里的四季》从“围绕毕业记忆中的一个地点、一件物品或一次相遇，创作可应用于校园展览的视觉作品”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第13组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-33.png",
+          "audit": "APPROVED",
+          "score": 91.14
+        },
+        {
+          "title": "未寄出的明信片",
+          "owner": "demo_artist03",
+          "description": "《未寄出的明信片》从“围绕毕业记忆中的一个地点、一件物品或一次相遇，创作可应用于校园展览的视觉作品”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第13组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-34.png",
+          "audit": "APPROVED",
+          "score": 89.04
+        },
+        {
+          "title": "再走一遍那条路",
+          "owner": "demo_artist04",
+          "description": "《再走一遍那条路》从“围绕毕业记忆中的一个地点、一件物品或一次相遇，创作可应用于校园展览的视觉作品”出发。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。本作品采用第13组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-35.png",
+          "audit": "APPROVED",
+          "score": 86.94
+        },
+        {
+          "title": "把青春留在纸边",
+          "owner": "demo_artist05",
+          "description": "《把青春留在纸边》从“围绕毕业记忆中的一个地点、一件物品或一次相遇，创作可应用于校园展览的视觉作品”出发。将观察记录拆解为线、面与间隔，再重新编排成稳定的视觉秩序。图形并非现成素材拼贴，而是围绕主题逐步推演的结果。本作品采用第13组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-36.png",
+          "audit": "APPROVED",
+          "score": 84.84
+        }
+      ]
+    },
+    {
+      "title": "非遗新译 · 传统纹样再设计",
+      "category": "文化",
+      "status": "JUDGING",
+      "deadlineDays": -5,
+      "description": "选择一种民间纹样或工艺语言，分析其结构并作当代转译。作品说明需写清文化背景、参考资料与再设计的差异，不冒充非遗传承人授权。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-14.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "剪纸里的城市",
+          "owner": "demo_artist04",
+          "description": "《剪纸里的城市》从“选择一种民间纹样或工艺语言，分析其结构并作当代转译”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第14组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-37.png",
+          "audit": "APPROVED",
+          "score": 93.01
+        },
+        {
+          "title": "织纹的下一页",
+          "owner": "demo_artist05",
+          "description": "《织纹的下一页》从“选择一种民间纹样或工艺语言，分析其结构并作当代转译”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第14组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-38.png",
+          "audit": "APPROVED",
+          "score": 90.91
+        },
+        {
+          "title": "一笔连接古今",
+          "owner": "demo_artist06",
+          "description": "《一笔连接古今》从“选择一种民间纹样或工艺语言，分析其结构并作当代转译”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第14组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-39.png",
+          "audit": "APPROVED",
+          "score": 88.81
+        },
+        {
+          "title": "纹样会呼吸",
+          "owner": "demo_artist07",
+          "description": "《纹样会呼吸》从“选择一种民间纹样或工艺语言，分析其结构并作当代转译”出发。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。本作品采用第14组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-40.png",
+          "audit": "APPROVED",
+          "score": 86.71
+        }
+      ]
+    },
+    {
+      "title": "像素之外 · 数字生活视觉实验",
+      "category": "影像",
+      "status": "JUDGING",
+      "deadlineDays": -3,
+      "description": "关注屏幕、界面与身体经验之间的关系，通过原创图形表达数字生活中的注意力、连接或边界。强调概念清晰而非单纯技术效果。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-15.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "关掉通知以后",
+          "owner": "demo_artist07",
+          "description": "《关掉通知以后》从“关注屏幕、界面与身体经验之间的关系，通过原创图形表达数字生活中的注意力、连接或边界”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第15组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-41.png",
+          "audit": "APPROVED",
+          "score": 92.78
+        },
+        {
+          "title": "离线的半小时",
+          "owner": "demo_artist08",
+          "description": "《离线的半小时》从“关注屏幕、界面与身体经验之间的关系，通过原创图形表达数字生活中的注意力、连接或边界”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第15组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-42.png",
+          "audit": "APPROVED",
+          "score": 90.68
+        },
+        {
+          "title": "屏幕的另一面",
+          "owner": "demo_artist09",
+          "description": "《屏幕的另一面》从“关注屏幕、界面与身体经验之间的关系，通过原创图形表达数字生活中的注意力、连接或边界”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第15组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-43.png",
+          "audit": "APPROVED",
+          "score": 88.58
+        },
+        {
+          "title": "连接不止一种",
+          "owner": "demo_artist10",
+          "description": "《连接不止一种》从“关注屏幕、界面与身体经验之间的关系，通过原创图形表达数字生活中的注意力、连接或边界”出发。以一组放大与缩小的形态表现时间变化。主要视觉集中在画面中段，辅助文字保持克制，使概念在远距离也能被识别。本作品采用第15组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-44.png",
+          "audit": "APPROVED",
+          "score": 86.48
+        }
+      ]
+    },
+    {
+      "title": "把声音画出来 · 音乐海报计划",
+      "category": "文化",
+      "status": "OPEN",
+      "deadlineDays": 5,
+      "description": "选取一段自创节奏、环境声音或已获得授权的音乐，将节奏、音色和停顿转译为视觉结构。说明中解释声音与图形的对应关系。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-16.png",
+      "featured": true,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "听见停顿",
+          "owner": "demo_artist10",
+          "description": "《听见停顿》从“选取一段自创节奏、环境声音或已获得授权的音乐，将节奏、音色和停顿转译为视觉结构”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第16组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-45.png",
+          "audit": "PENDING",
+          "score": 92.55
+        },
+        {
+          "title": "雨声的形状",
+          "owner": "demo_artist11",
+          "description": "《雨声的形状》从“选取一段自创节奏、环境声音或已获得授权的音乐，将节奏、音色和停顿转译为视觉结构”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第16组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-46.png",
+          "audit": "APPROVED",
+          "score": 90.45
+        },
+        {
+          "title": "街巷的合奏",
+          "owner": "demo_artist12",
+          "description": "《街巷的合奏》从“选取一段自创节奏、环境声音或已获得授权的音乐，将节奏、音色和停顿转译为视觉结构”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第16组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-47.png",
+          "audit": "REJECTED",
+          "score": 88.35
+        }
+      ]
+    },
+    {
+      "title": "食物不浪费 · 日常公益设计赛",
+      "category": "公益",
+      "status": "OPEN",
+      "deadlineDays": 10,
+      "description": "以食堂、家庭厨房或社区餐桌为场景，提出一项减少食物浪费的具体行动。让视觉信息可读、行动建议可执行，避免羞辱性表达。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-17.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "刚刚好的分量",
+          "owner": "demo_artist13",
+          "description": "《刚刚好的分量》从“以食堂、家庭厨房或社区餐桌为场景，提出一项减少食物浪费的具体行动”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第17组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-48.png",
+          "audit": "PENDING",
+          "score": 92.32
+        },
+        {
+          "title": "剩下的不是数字",
+          "owner": "demo_artist14",
+          "description": "《剩下的不是数字》从“以食堂、家庭厨房或社区餐桌为场景，提出一项减少食物浪费的具体行动”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第17组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-49.png",
+          "audit": "APPROVED",
+          "score": 90.22
+        },
+        {
+          "title": "一餐一世界",
+          "owner": "demo_artist15",
+          "description": "《一餐一世界》从“以食堂、家庭厨房或社区餐桌为场景，提出一项减少食物浪费的具体行动”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第17组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-50.png",
+          "audit": "REJECTED",
+          "score": 88.12
+        }
+      ]
+    },
+    {
+      "title": "校园导向 · 友好路线设计赛",
+      "category": "校园",
+      "status": "OPEN",
+      "deadlineDays": 18,
+      "description": "围绕新生到校、夜间通行或公共设施寻找设计一张导向主题海报。需要明确路径、地标和阅读顺序，让陌生使用者也能理解。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-18.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "第一次到达",
+          "owner": "demo_artist16",
+          "description": "《第一次到达》从“围绕新生到校、夜间通行或公共设施寻找设计一张导向主题海报”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第18组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-51.png",
+          "audit": "PENDING",
+          "score": 92.09
+        },
+        {
+          "title": "转角就是图书馆",
+          "owner": "demo_artist17",
+          "description": "《转角就是图书馆》从“围绕新生到校、夜间通行或公共设施寻找设计一张导向主题海报”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第18组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-52.png",
+          "audit": "APPROVED",
+          "score": 89.99
+        },
+        {
+          "title": "沿着光走",
+          "owner": "demo_artist18",
+          "description": "《沿着光走》从“围绕新生到校、夜间通行或公共设施寻找设计一张导向主题海报”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第18组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-53.png",
+          "audit": "REJECTED",
+          "score": 87.89
+        }
+      ]
+    },
+    {
+      "title": "留给时间的字 · 书写与字体征集",
+      "category": "字体",
+      "status": "OPEN",
+      "deadlineDays": 25,
+      "description": "从手写便签、家书或日常记录中提炼字形特征，设计一组具有情感与结构逻辑的标题字。说明参考来源与原创改造过程。\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。",
+      "cover": "catalog-cover-19.png",
+      "featured": false,
+      "legacyId": null,
+      "works": [
+        {
+          "title": "字迹里的温度",
+          "owner": "demo_artist01",
+          "description": "《字迹里的温度》从“从手写便签、家书或日常记录中提炼字形特征，设计一组具有情感与结构逻辑的标题字”出发。以错位的几何切面组织公共空间的层次。暖色代表人的活动，留白连接不同的动线，让共享空间而非建筑成为画面主体。本作品采用第19组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-54.png",
+          "audit": "PENDING",
+          "score": 91.86
+        },
+        {
+          "title": "慢慢写的日子",
+          "owner": "demo_artist02",
+          "description": "《慢慢写的日子》从“从手写便签、家书或日常记录中提炼字形特征，设计一组具有情感与结构逻辑的标题字”出发。从日常物件的轮廓中提炼重复单元，通过疏密变化建立阅读节奏。文字沿着图形的转折展开，形成从局部到整体的观看路径。本作品采用第19组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-55.png",
+          "audit": "APPROVED",
+          "score": 89.76
+        },
+        {
+          "title": "一封信的距离",
+          "owner": "demo_artist03",
+          "description": "《一封信的距离》从“从手写便签、家书或日常记录中提炼字形特征，设计一组具有情感与结构逻辑的标题字”出发。用有限的双色系统区分主题与背景。图形边界保留不完全闭合的开口，象征可进入、可交流的公共关系。本作品采用第19组主题视觉的独立构图，不复用赛事封面。",
+          "file": "catalog-work-56.png",
+          "audit": "REJECTED",
+          "score": 87.66
+        }
+      ]
+    }
+  ]
+}

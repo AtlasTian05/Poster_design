@@ -1,19 +1,43 @@
 import {reactive} from 'vue'
+import {normalizeServerAddress} from './server-address.mjs'
 function stored(key){try{return uni.getStorageSync(key)||null}catch{return null}}
-export const auth=reactive({token:stored('jianxing.token')||'',user:stored('jianxing.user')})
-export function session(data){auth.token=data?.token||'';auth.user=data?.user||null;try{uni.setStorageSync('jianxing.token',auth.token);uni.setStorageSync('jianxing.user',auth.user)}catch{}}
-let base=import.meta.env.VITE_API_BASE||'/api'
+let defaultBase=import.meta.env.VITE_API_BASE||'/api'
+export let serverAddressEditable=false
 // #ifndef H5
-base=import.meta.env.VITE_API_BASE||'http://127.0.0.1:8080/api'
+defaultBase=import.meta.env.VITE_API_BASE||'http://127.0.0.1:8080/api'
+serverAddressEditable=true
 // #endif
+let initialBase=defaultBase
+if(serverAddressEditable){try{const value=stored('jianxing.server');if(value)initialBase=normalizeServerAddress(value)}catch{}}
+export const network=reactive({base:initialBase})
+// Native session keys include the server so a token is never sent to a different host.
+function authKey(name){return serverAddressEditable?'jianxing.server.'+encodeURIComponent(network.base)+'.'+name:'jianxing.'+name}
+export const auth=reactive({token:stored(authKey('token'))||'',user:stored(authKey('user'))})
+export function session(data){auth.token=data?.token||'';auth.user=data?.user||null;try{uni.setStorageSync(authKey('token'),auth.token);uni.setStorageSync(authKey('user'),auth.user)}catch{}}
+export function configureServerAddress(value){
+ if(!serverAddressEditable)throw new Error('H5通过当前网站代理连接，不在页面中修改跨域地址')
+ const next=value?normalizeServerAddress(value):defaultBase
+ if(next===network.base)return false
+ // If storage is unavailable, fail before changing the active connection.
+ uni.setStorageSync('jianxing.server',next)
+ session(null);network.base=next;session(null)
+ return true
+}
+export function checkServerAddress(value){
+ const endpoint=serverAddressEditable?normalizeServerAddress(value):network.base
+ return new Promise((resolve,reject)=>uni.request({url:endpoint+'/health',method:'GET',timeout:5000,
+  success:r=>r.statusCode===200&&r.data?.status==='UP'?resolve(true):reject(new Error('未返回有效的服务健康状态')),
+  fail:()=>reject(new Error('无法连接：检查同一局域网、电脑IP、后端端口及防火墙规则'))}))
+}
 export const statusName={DRAFT:'草稿',OPEN:'征集中',JUDGING:'评审中',PUBLISHED:'已公布'}
 export const dateText=s=>String(s||'').slice(0,10).replaceAll('-','.')
-function publicRead(path,method){return method==='GET'&&/^\/competitions(?:\/recommendations|\/\d+(?:\/(?:results|announcements))?)?$/.test(path.split('?')[0])}
+function publicRead(path,method){return method==='GET'&&/^(?:\/competitions(?:\/recommendations|\/\d+(?:\/(?:results|announcements))?)?|\/(?:gallery|news|public-announcements)(?:\/\d+)?)$/.test(path.split('?')[0])}
 export function request(path,method='GET',data,options={}){
- const token=path.startsWith('/auth/')?'':auth.token
- return new Promise((resolve,reject)=>uni.request({url:base+path,method,data,timeout:15000,
+ const endpoint=network.base,token=path.startsWith('/auth/')?'':auth.token
+ return new Promise((resolve,reject)=>uni.request({url:endpoint+path,method,data,timeout:15000,
   header:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},
   success:r=>{
+   if(endpoint!==network.base){reject(new Error('服务器地址已切换，请重新操作'));return}
    if(r.statusCode>=200&&r.statusCode<300){resolve(r.data);return}
    if(r.statusCode===401&&token){
     if(auth.token===token)session(null)
@@ -24,6 +48,13 @@ export function request(path,method='GET',data,options={}){
   },fail:e=>{if(!options.silent)uni.showToast({title:'无法连接服务器，请检查网络',icon:'none'});reject(e)}
  }))
 }
-export function upload(filePath){return new Promise((resolve,reject)=>uni.uploadFile({url:base+'/files',filePath,name:'file',header:{Authorization:`Bearer ${auth.token}`},success:r=>{try{const data=JSON.parse(r.data);if(r.statusCode===201)resolve(data);else{uni.showToast({title:data.message||'图片上传失败',icon:'none'});reject(new Error(data.message))}}catch(e){reject(e)}},fail:e=>{uni.showToast({title:'图片上传失败，请重试',icon:'none'});reject(e)}}))}
-export function image(id){return new Promise((resolve,reject)=>uni.downloadFile({url:base+'/files/'+id,header:auth.token?{Authorization:`Bearer ${auth.token}`}:{},success:r=>r.statusCode===200?resolve(r.tempFilePath):reject(new Error('Image unavailable')),fail:reject}))}
+export function upload(filePath){const endpoint=network.base;return new Promise((resolve,reject)=>uni.uploadFile({url:endpoint+'/files',filePath,name:'file',header:{Authorization:`Bearer ${auth.token}`},success:r=>{if(endpoint!==network.base){reject(new Error('服务器地址已切换，请重新上传'));return}try{const data=JSON.parse(r.data);if(r.statusCode===201)resolve(data);else{uni.showToast({title:data.message||'图片上传失败',icon:'none'});reject(new Error(data.message))}}catch(e){reject(e)}},fail:e=>{uni.showToast({title:'图片上传失败，请重试',icon:'none'});reject(e)}}))}
+export function download(path){const endpoint=network.base,token=auth.token;return new Promise((resolve,reject)=>uni.downloadFile({url:endpoint+path,header:token?{Authorization:`Bearer ${token}`}:{},success:r=>endpoint===network.base&&token===auth.token&&r.statusCode===200?resolve(r.tempFilePath):reject(new Error('文件无法下载')),fail:reject}))}
+export function image(id){return download('/files/'+id)}
 export function loginRequired(returnTo='',replace=false){if(auth.token&&auth.user?.role==='PARTICIPANT')return true;uni[replace?'redirectTo':'navigateTo']({url:'/pages/login/index'+(returnTo?'?redirect='+encodeURIComponent(returnTo):'')});return false}
+export function loginRedirect(raw){
+ if(typeof raw!=='string')return ''
+ let target=raw
+ if(!target.startsWith('/'))try{target=decodeURIComponent(target)}catch{return ''}
+ return /^\/pages\/(?:detail|team|submit|favorites|inbox|artwork|invitations|account|certificates)\/index(?:\?[^#]*)?$/.test(target)?target:''
+}

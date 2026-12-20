@@ -29,7 +29,7 @@ def init():
  data={'DB_HOST':'127.0.0.1','DB_PORT':'3307','DB_NAME':'poster_competition','TEST_DB_NAME':'poster_test','DB_USERNAME':'poster_app','DB_PASSWORD':secrets.token_hex(18),'APP_JWT_SECRET':secrets.token_hex(32),'APP_STORAGE':str(LOCAL/'uploads'),'APP_SEED':'true','APP_SEED_PASSWORD':'Jianxing!'+secrets.token_hex(6)}
  p.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
  print('Generated .local/config.json. Keep it private. Create the database and grant this user access before schema/start.')
-def schema():
+def schema(filename='schema.sql'):
  c=config();exe=tool('mysql');cnf=LOCAL/'mysql-client.cnf'
  values={'host':c['DB_HOST'],'port':c['DB_PORT'],'user':c['DB_USERNAME'],'password':c['DB_PASSWORD']}
  def quote(v):
@@ -38,9 +38,9 @@ def schema():
   return chr(34)+v.replace(chr(92),chr(92)*2).replace(chr(34),chr(92)+chr(34))+chr(34)
  cnf.write_text('[client]\n'+'\n'.join(k+'='+quote(v) for k,v in values.items())+'\n',encoding='utf-8')
  try:
-  with (ROOT/'sql/schema.sql').open('rb') as f:subprocess.run([Path(exe).name,'--defaults-extra-file=mysql-client.cnf','--default-character-set=utf8mb4',c['DB_NAME']],executable=exe,cwd=LOCAL,stdin=f,check=True)
+  with (ROOT/'sql'/filename).open('rb') as f:subprocess.run([Path(exe).name,'--defaults-extra-file=mysql-client.cnf','--default-character-set=utf8mb4',c['DB_NAME']],executable=exe,cwd=LOCAL,stdin=f,check=True)
  finally:cnf.unlink(missing_ok=True)
- print('Schema applied. Existing rows were not deleted; old schemas need their explicit migration scripts.')
+ print(f'Applied {filename} to {c["DB_NAME"]}.')
 def build():
  e=environment();run([tool('mvn'),'-f',str(ROOT/'poster-design-springboot/pom.xml'),'package','-DskipTests','-B'],env=e)
  for directory,commands in [('poster-design-vue',['build']),('poster-design-uniapp',['build:h5','build:app'])]:
@@ -68,8 +68,9 @@ def test():
  print('Integration tests reset only the configured isolated test database:',name)
  run([tool('mvn'),'-f',str(ROOT/'poster-design-springboot/pom.xml'),'test','-B'],env=e)
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('action',choices=['init','schema','build','start','stop','test','web','mobile'])
+parser.add_argument('action',choices=['init','schema','migrate-v5','build','start','stop','test','web','mobile'])
 if __name__=='__main__':
  a=parser.parse_args().action
  if a in ['web','mobile']:run([tool('npm'),'run','dev' if a=='web' else 'dev:h5'],cwd=ROOT/('poster-design-vue' if a=='web' else 'poster-design-uniapp'))
+ elif a=='migrate-v5':schema('migrate-v5-feature-parity.sql')
  else:globals()[a]()

@@ -1,0 +1,10 @@
+<script setup>
+import {ref,onMounted} from 'vue'
+import api,{dateText,statusName} from '@/utils/request'
+import PosterImage from '@/components/PosterImage.vue'
+const items=ref([]),total=ref(0),page=ref(1),loading=ref(true),failed=ref(false),busy=ref(null)
+async function load(){loading.value=true;failed.value=false;try{const r=await api.get('/me/favorites',{params:{page:page.value},silent:true});items.value=r.items;total.value=r.total;if(!items.value.length&&page.value>1){page.value--;return await load()}}catch{failed.value=true}finally{loading.value=false}}
+async function remove(id){if(busy.value)return;busy.value=id;try{await api.delete(`/me/favorites/${id}`);await load()}catch{}finally{busy.value=null}}
+onMounted(load)
+</script>
+<template><section class="page discovery-page"><div class="workspace-heading"><div><h1>我的收藏</h1></div><RouterLink to="/" class="button">发现赛事 ↗</RouterLink></div><div v-if="loading" class="loading-state">正在加载收藏…</div><div v-else-if="failed" class="empty-state"><p>收藏暂时无法加载。</p><button class="button" @click="load">重新加载</button></div><div v-else-if="!items.length" class="empty-state"><h2>还没有收藏赛事</h2><p>在赛事详情点击「收藏赛事」，关注感兴趣的主题。</p><RouterLink to="/" class="button">去发现赛事</RouterLink></div><div v-else class="exhibit-grid"><article v-for="item in items" :key="item.id" class="exhibit-card"><RouterLink :to="`/competitions/${item.id}`"><div class="exhibit-cover"><PosterImage :id="item.cover_id" :alt="item.title"/></div><div class="exhibit-caption"><span class="muted">{{item.category}} · {{statusName[item.status]}}</span><h2>{{item.title}}</h2><p class="muted">截止 {{dateText(item.deadline)}}</p></div></RouterLink><button class="button small" :disabled="busy!==null" @click="remove(item.id)">{{busy===item.id?'正在取消…':'取消收藏'}}</button></article></div><div v-if="total>24" class="pagination"><button :disabled="page===1||loading" @click="page--;load()">上一页</button><span>第 {{page}} 页</span><button :disabled="page*24>=total||loading" @click="page++;load()">下一页</button></div></section></template>

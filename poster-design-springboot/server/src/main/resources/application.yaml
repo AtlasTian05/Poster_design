@@ -22,6 +22,8 @@ app:
   cors-origins: ${APP_CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
   seed: ${APP_SEED:false}
   seed-password: ${APP_SEED_PASSWORD:}
+  sms:
+    enabled: ${APP_SMS_ENABLED:false}
 mybatis:
   configuration:
     jdbc-type-for-null: 'NULL'

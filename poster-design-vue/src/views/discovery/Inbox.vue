@@ -1,0 +1,12 @@
+<script setup>
+import SlidingGroup from '@/components/SlidingGroup.vue'
+import {ref,computed,onMounted} from 'vue'
+import api,{auth,notify} from '@/utils/request'
+const items=ref([]),unread=ref(0),loading=ref(true),failed=ref(false),busy=ref(false),filter=ref('ALL')
+const labels={ANNOUNCEMENT:'赛事公告',AUDIT:'审核反馈',RESULT:'成绩公布',DEADLINE:'截止提醒'}
+const visible=computed(()=>items.value.filter(n=>filter.value==='ALL'||filter.value==='UNREAD'&&!n.read||n.kind===filter.value))
+async function load(){loading.value=true;failed.value=false;try{const r=await api.get('/me/notifications',{silent:true});items.value=r.items;unread.value=r.unread}catch{failed.value=true}finally{loading.value=false}}
+async function read(keys){if(busy.value||!keys.length)return;busy.value=true;try{await api.put('/me/notifications/read',{keys});for(const n of items.value)if(keys.includes(n.key))n.read=true;unread.value=items.value.filter(n=>!n.read).length;notify('已标记为已读')}catch{}finally{busy.value=false}}
+onMounted(load)
+</script>
+<template><section class="page discovery-page inbox-page"><div class="workspace-heading"><div><h1>消息中心</h1><p class="muted">{{unread}} 条未读</p></div><RouterLink v-if="auth.user?.role==='PARTICIPANT'" class="button" to="/invitations">组队邀请</RouterLink><button class="button" :disabled="busy||loading||failed||!unread" @click="read(items.filter(n=>!n.read).map(n=>n.key))">全部标记已读</button></div><SlidingGroup class="category-tabs inbox-tabs" role="group" aria-label="消息类型" :selection="filter"><button v-for="(label,key) in {ALL:'全部',UNREAD:'未读',...labels}" :key="key" :class="{active:filter===key}" :aria-pressed="filter===key" @click="filter=key">{{label}}</button></SlidingGroup><div v-if="loading" class="loading-state">正在加载消息…</div><div v-else-if="failed" class="empty-state"><p>消息暂时无法加载。</p><button class="button" @click="load">重新加载</button></div><div v-else-if="!visible.length" class="empty-state"><h2>这里暂时没有消息</h2></div><article v-for="n in loading||failed?[]:visible" :key="n.key" :class="['inbox-message',{unread:!n.read}]"><div class="inbox-meta"><span>{{labels[n.kind]}} · {{n.read?'已读':'未读'}}</span><time>{{String(n.time).replace('T',' ').slice(0,16)}}</time></div><h2>{{n.title}}</h2><p class="prose">{{n.content}}</p><div class="inbox-actions"><RouterLink :to="`/competitions/${n.competition_id}`" class="accent">查看赛事 ↗</RouterLink><button v-if="!n.read" class="text-button" :disabled="busy" @click="read([n.key])">标记已读</button></div></article></section></template>

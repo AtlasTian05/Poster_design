@@ -1,5 +1,25 @@
 # API 约定
 
+## v5 原版功能补齐
+
+| 方法与路径 | 作用 |
+|---|---|
+| PUT /api/gallery/{workId}/like，DELETE 同路径 | 对已公开作品点赞或取消，重复操作不增加重复记录。作品详情返回当前账号状态与总数。 |
+| GET、PUT /api/me/profile | 查看、更新本人显示名称、学校、邮箱、联系手机号、性别和头像。 |
+| PUT /api/me/password | 校验当前密码并修改，旧会话随凭据版本失效。 |
+| PUT /api/competitions/{id}/team/advisor | 队长在有效征集期更新指导教师。 |
+| POST /api/competitions/{id}/team/invitations | 队长按参赛账号发出邀请。 |
+| GET /api/me/team-invitations | 通过 sent 和 page 查询收到或发出的邀请。 |
+| PUT /api/me/team-invitations/{competitionId}/{id} | 受邀人接受或拒绝，发出方可撤回。接受时复用同赛事唯一成员和名额约束。 |
+| GET /api/news、/api/public-announcements 及其 /{id} | 公开新闻和赛事公告列表与详情。 |
+| GET、POST /api/admin/news 及 GET、PUT、DELETE /api/admin/news/{id} | 管理新闻草稿、发布、撤回和删除。 |
+| GET /api/admin/overview | 数据概览、阶段、类别、最近 14 天活动及高赞作品。 |
+| DELETE /api/admin/competitions/{id} | 删除没有关联公告的赛事草稿。 |
+| POST /api/admin/competitions/{id}/apply-award-rules | 在结果预览阶段按名次更新建议奖项。 |
+| GET /api/me/certificates 和 /api/me/certificates/{workId}/download | 获奖者和对应团队成员查看或下载证书。 |
+
+GET /api/auth/sms 返回 enabled。启用短信后，/api/auth/sms/code 支持 LOGIN、RESET、REGISTER 用途，分别在 /api/auth/sms/login、/reset、/register 提交验证码。已有账号通过 /api/me/sms/code 与 /api/me/sms/phone 在核对密码后绑定手机号。用户资料里的联系手机号始终与验证过的登录手机号独立维护。
+
 基址 `/api`。JSON使用UTF-8；成功响应直接返回对象或数组，不另套统一data层。
 需要身份的请求携带 `Authorization: Bearer <token>`，有效期2小时。
 下文cid为赛事ID、wid为作品ID、uid为用户ID，id含义按对应行解释。
@@ -109,3 +129,20 @@ label只允许空串（不授奖）、一等奖、二等奖、三等奖、优秀
 - 业务/校验错误返回message。安全链及容器错误不保证相同JSON结构，客户端须提供状态码及网络错误回退。
 - 创建接口一般返回201，其余成功为200。断网后不能靠重复点击判断创建是否成功，应刷新查询核对。
 - 并发测试仅在隔离的*_test数据库执行，会清空该测试库业务表。不要将测试配置指向正式数据。
+
+## 作品展、收藏与消息（2026-12-05）
+
+| 方法 | 路径（`/api`前缀） | 权限与说明 |
+|---|---|---|
+| GET | /gallery | 游客；`q`最多80字符，`category`最多20，`awarded=true/false`，`page=1..1000`；返回items/total/page/pageSize，每页12条 |
+| GET | /gallery/{workId} | 游客；仅已发布且审核通过的结果作品，返回说明、作者或团队名、赛事、均分、名次与奖项；未公开返回404 |
+| GET | /me/favorites | 已登录；`page=1..1000`，每页24条，返回items/total/page/pageSize；不返回赛事草稿 |
+| GET | /me/favorites/{cid} | 已登录；返回`{"saved":true/false}` |
+| PUT | /me/favorites/{cid} | 已登录；收藏公开赛事，无需请求体，重复保存幂等 |
+| DELETE | /me/favorites/{cid} | 已登录；取消自己的收藏，无需请求体，重复取消幂等 |
+| GET | /me/notifications | 已登录；返回items/unread，最多100条；kind为ANNOUNCEMENT/AUDIT/RESULT/DEADLINE |
+| PUT | /me/notifications/read | 已登录；`{"keys":["消息key"]}`，最多100个；只允许标记当前账号可见消息 |
+
+消息item包含key、kind、competition_id、title、content、time、read。相关赛事是已收藏或本人/团队已投稿的赛事；只显示已发布公告。审核与成绩消息只属于本人及实际团队成员，不因收藏而获得他人私有反馈。截止提醒只覆盖未来7天、仍为OPEN的相关赛事；不是系统推送或短信。
+
+已读状态按当前用户保存。公告更新或审核状态变化时形成相应消息标识；已发布成绩使用冻结结果。未读数针对当前可见的最多100条消息，不声称覆盖全部历史。收藏不自动报名或创建队伍。新增功能不会重放失败的写请求。

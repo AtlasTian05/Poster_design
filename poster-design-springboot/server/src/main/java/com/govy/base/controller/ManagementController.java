@@ -14,7 +14,12 @@ public class ManagementController {
  @GetMapping("/admin/users") public Object users(@RequestParam(defaultValue="") @Size(max=80) String q,@RequestParam(defaultValue="") @Pattern(regexp="|PARTICIPANT|JUDGE|ADMIN") String role,@RequestParam(defaultValue="1") @Min(1) @Max(10000) int page){return management.users(q,role,page);}
  @PostMapping("/admin/users") @ResponseStatus(HttpStatus.CREATED) public Object create(@RequestBody @Valid ManagedUser r){return Map.of("id",management.createUser(r));}
  @PutMapping("/admin/users/{uid}/enabled") public Object enabled(@PathVariable long uid,@RequestBody @Valid Enabled r){management.enabled(uid,r.enabled());return Map.of("message","账号状态已更新");}
+ @GetMapping("/admin/teams") public Object teamDirectory(@RequestParam(defaultValue="") @Size(max=80) String q,
+     @RequestParam(required=false) @Positive Long competitionId,
+     @RequestParam(defaultValue="1") @Min(1) @Max(10000) int page){return management.teamDirectory(q,competitionId,page);}
  @GetMapping("/admin/competitions/{cid}/teams") public Object teams(@PathVariable long cid){return management.teams(cid);}
+ @DeleteMapping("/admin/competitions/{cid}") @ResponseStatus(HttpStatus.NO_CONTENT)
+ public void deleteDraft(@PathVariable long cid){management.deleteDraft(cid);}
  @PutMapping("/admin/competitions/{cid}/works/{wid}/audit") public Object audit(@PathVariable long cid,@PathVariable long wid,@Valid @RequestBody Audit r){management.audit(cid,wid,r);return Map.of("message","审核已完成");}
  @PutMapping("/admin/competitions/{cid}/works/{wid}/award") public Object award(@PathVariable long cid,@PathVariable long wid,@Valid @RequestBody Award r){management.award(cid,wid,r.label());return Map.of("message","奖项已保存");}
  @PutMapping("/admin/competitions/{cid}/featured") public Object featured(@PathVariable long cid,@Valid @RequestBody Featured r){management.featured(cid,r.featured());return Map.of("message","精选设置已更新");}

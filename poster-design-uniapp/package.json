@@ -5,7 +5,8 @@
   "scripts": {
     "dev:h5": "uni -p h5 --host 127.0.0.1",
     "build:h5": "uni build -p h5",
-    "build:app": "uni build -p app"
+    "build:app": "uni build -p app",
+    "test:address": "node --test tests/server-address.test.mjs"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5030320261023001",

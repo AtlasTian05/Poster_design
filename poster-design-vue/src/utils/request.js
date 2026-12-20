@@ -8,7 +8,7 @@ export function notify(message,kind='info'){notice.message=message;notice.kind=k
 export function session(data){auth.token=data?.token||'';auth.user=data?.user||null;try{localStorage.setItem('jianxing.token',JSON.stringify(auth.token));localStorage.setItem('jianxing.user',JSON.stringify(auth.user))}catch{}}
 const api=axios.create({baseURL:'/api',timeout:15000})
 // Retry only anonymous-safe reads, never submissions or state-changing calls.
-function publicRead(config){return (!config.method||config.method.toLowerCase()==='get')&&/^\/competitions(?:\/recommendations|\/\d+(?:\/(?:results|announcements))?)?$/.test((config.url||'').split('?')[0])}
+function publicRead(config){return (!config.method||config.method.toLowerCase()==='get')&&/^(?:\/competitions(?:\/recommendations|\/\d+(?:\/(?:results|announcements))?)?|\/(?:gallery|news|public-announcements)(?:\/\d+)?)$/.test((config.url||'').split('?')[0])}
 api.interceptors.request.use(config=>{
  if(auth.token&&!config.url?.startsWith('/auth/'))config.headers.Authorization=`Bearer ${auth.token}`
  else config.headers.delete?.('Authorization')

@@ -1,6 +1,7 @@
 package com.govy.base;
 import com.fasterxml.jackson.databind.*;
 import com.govy.base.mapper.Database;
+import com.govy.base.service.SmsGateway;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,17 +10,21 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.*;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.nio.file.*;import java.util.*;import java.util.concurrent.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.doAnswer;
 @SpringBootTest(properties={"spring.sql.init.mode=always","spring.sql.init.schema-locations=classpath:schema.sql","app.seed=false"})
 @AutoConfigureMockMvc @EnabledIfEnvironmentVariable(named="RUN_DB_TESTS",matches="true")
 class WorkflowIntegrationTest {
  @Autowired MockMvc mvc;@Autowired Database db;@Autowired PasswordEncoder passwords;@Autowired ObjectMapper json;
+ @MockitoBean SmsGateway smsGateway;
  String admin,student,student2,judge1,judge2;long adminId,s1,s2,j1,j2;
  final String password="Integration-Only!42";
  @BeforeEach void reset()throws Exception{
-  for(String table:List.of("announcements","competition_results","reviews","judge_assignments","works","entries","team_members","teams","competitions","stored_files","users"))db.exec("DELETE FROM "+table);
+  for(String table:List.of("sms_challenges","verified_phones","user_profiles","work_likes","team_invitations","team_details","platform_news","award_certificates","notification_reads","competition_favorites","announcements","competition_results","reviews","judge_assignments","works","entries","team_members","teams","competitions","stored_files","users"))db.exec("DELETE FROM "+table);
   adminId=user("admin","ADMIN");s1=user("student","PARTICIPANT");s2=user("student2","PARTICIPANT");j1=user("judge1","JUDGE");j2=user("judge2","JUDGE");
   admin=login("admin");student=login("student");student2=login("student2");judge1=login("judge1");judge2=login("judge2");
  }
@@ -43,6 +48,147 @@ class WorkflowIntegrationTest {
  void judging(long cid)throws Exception{for(var w:db.list("SELECT w.id FROM works w JOIN entries e ON e.id=w.entry_id WHERE e.competition_id=#{cid}","cid",cid))status(200,call("PUT","/api/admin/competitions/"+cid+"/works/"+w.get("id")+"/audit",admin,Map.of("status","APPROVED","comment","审核通过")));db.exec("UPDATE competitions SET deadline='2020-01-01' WHERE id=#{id}","id",cid);status(200,call("POST","/api/admin/competitions/"+cid+"/start-judging",admin,null));}
  void assign(long cid,long wid)throws Exception{status(200,call("PUT","/api/admin/competitions/"+cid+"/works/"+wid+"/assignments",admin,Map.of("judgeIds",List.of(j1,j2))));}
  long assignment(long wid,long judge){return Database.id(db.one("SELECT id FROM judge_assignments WHERE work_id=#{w} AND judge_id=#{j}","w",wid,"j",judge),"id");}
+ @Test void profileAndPasswordApplyOnlyToCurrentAccount() throws Exception {
+  long avatar = file(student, "WORK"), other = file(student2, "WORK");
+  Map<String, Object> profile = new HashMap<>(Map.of("displayName", "海报作者", "school", "示例大学",
+      "email", "author@example.test", "phone", "", "gender", "", "avatarId", other));
+  status(403, call("PUT", "/api/me/profile", student, profile));
+  profile.put("avatarId", avatar);
+  status(200, call("PUT", "/api/me/profile", student, profile));
+  var personal = body(call("GET", "/api/me/profile", student, null));
+  assertEquals("示例大学", personal.get("school").asText());
+  assertEquals(avatar, personal.get("avatar_id").asLong());
+  assertEquals("", body(call("GET", "/api/me/profile", student2, null)).get("email").asText());
+  status(400, call("PUT", "/api/me/password", student, Map.of("currentPassword", "incorrect", "newPassword", "Replacement!42")));
+  status(200, call("PUT", "/api/me/password", student, Map.of("currentPassword", password, "newPassword", "Replacement!42")));
+  status(401, call("GET", "/api/me", student, null));
+  status(401, call("POST", "/api/auth/login", null, Map.of("username", "student", "password", password)));
+  status(200, call("POST", "/api/auth/login", null, Map.of("username", "student", "password", "Replacement!42")));
+ }
+
+ @Test void invitationsRequireRecipientConsentAndRespectLocking() throws Exception {
+  long cid = competition();
+  String team = "/api/competitions/" + cid + "/team";
+  status(201, call("POST", team, student, Map.of("name", "原型队")));
+  status(200, call("PUT", team + "/advisor", student, Map.of("advisor", "周老师")));
+  assertEquals("周老师", body(call("GET", team, student, null)).get("advisor").asText());
+  status(201, call("POST", team + "/invitations", student, Map.of("username", "student2")));
+  status(409, call("POST", team + "/invitations", student, Map.of("username", "student2")));
+  assertTrue(body(call("GET", team, student2, null)).isEmpty());
+  var inbox = body(call("GET", "/api/me/team-invitations", student2, null));
+  assertEquals(1, inbox.size());
+  String response = "/api/me/team-invitations/" + cid + "/" + inbox.get(0).get("id").asLong();
+  status(404, call("PUT", response, student, Map.of("status", "ACCEPTED")));
+  status(200, call("PUT", response, student, Map.of("status", "WITHDRAWN")));
+  status(409, call("PUT", response, student2, Map.of("status", "ACCEPTED")));
+  status(201, call("POST", team + "/invitations", student, Map.of("username", "student2")));
+  status(200, call("PUT", response, student2, Map.of("status", "DECLINED")));
+  status(201, call("POST", team + "/invitations", student, Map.of("username", "student2")));
+  status(200, call("PUT", response, student2, Map.of("status", "ACCEPTED")));
+  assertEquals(2, body(call("GET", team, student2, null)).get("members").size());
+  status(403, call("PUT", team + "/advisor", student2, Map.of("advisor", "其他名字")));
+  assertEquals("ACCEPTED", body(call("GET", "/api/me/team-invitations?sent=true", student, null)).get(0).get("status").asText());
+ }
+
+ @Test void publishedWorksSupportIdempotentLikesAndFrozenAwardCertificates() throws Exception {
+  long cid = competition(), wid = enter(cid);
+  String like = "/api/gallery/" + wid + "/like", certificate = "/api/me/certificates/" + wid + "/download";
+  status(404, call("PUT", like, student2, null));
+  status(404, call("GET", certificate, student, null));
+  judging(cid);
+  assign(cid, wid);
+  String adminContest = "/api/admin/competitions/" + cid;
+  status(409, call("POST", adminContest + "/apply-award-rules", admin, null));
+  status(200, call("PUT", "/api/judge/assignments/" + assignment(wid, j1) + "/review", judge1, Map.of("score", 89, "comment", "完成")));
+  status(200, call("PUT", "/api/judge/assignments/" + assignment(wid, j2) + "/review", judge2, Map.of("score", 91, "comment", "完成")));
+  status(200, call("POST", adminContest + "/apply-award-rules", admin, null));
+  assertEquals("一等奖", body(call("GET", adminContest + "/result-preview", admin, null)).get(0).get("award_label").asText());
+  status(200, call("POST", adminContest + "/publish", admin, null));
+  status(409, call("POST", adminContest + "/apply-award-rules", admin, null));
+  status(401, call("PUT", like, null, null));
+  assertEquals(1, body(call("PUT", like, student2, null)).get("like_count").asLong());
+  assertEquals(1, body(call("PUT", like, student2, null)).get("like_count").asLong());
+  assertTrue(body(call("GET", "/api/gallery/" + wid, student2, null)).get("liked").asBoolean());
+  assertFalse(body(call("GET", "/api/gallery/" + wid, student, null)).get("liked").asBoolean());
+  assertEquals(0, body(call("DELETE", like, student2, null)).get("like_count").asLong());
+  status(404, call("GET", certificate, student2, null));
+  var svg = call("GET", certificate, student, null);
+  status(200, svg);
+  assertTrue(svg.getResponse().getContentType().startsWith("image/svg+xml"));
+  assertTrue(svg.getResponse().getHeader("Content-Disposition").startsWith("attachment"));
+  assertTrue(svg.getResponse().getContentAsString().contains("一等奖"));
+  db.exec("UPDATE users SET display_name='改后的名字' WHERE id=#{id}", "id", s1);
+  assertEquals("student", body(call("GET", "/api/me/certificates", student, null)).get(0).get("recipient_names").asText());
+ }
+
+ @Test void publicNewsAndAdminOverviewFollowPublicationAndRole() throws Exception {
+  String articleText = "发布后的公开内容".repeat(28);
+  var draft = Map.of("title", "测试新闻", "content", articleText, "published", false);
+  status(403, call("POST", "/api/admin/news", student, draft));
+  long newsCover = file(admin, "COVER");
+  status(403,call("POST","/api/admin/news",admin,Map.of("title","错误封面","content",articleText,"published",false,"coverId",file(student,"WORK"))));
+  long id = body(call("POST", "/api/admin/news", admin, Map.of("title","测试新闻","content",articleText,"published",false,"coverId",newsCover))).get("id").asLong();
+  String article = "/api/news/" + id;
+  status(404, call("GET", article, null, null));
+  assertEquals(0, body(call("GET", "/api/news", null, null)).get("total").asInt());
+  status(200, call("PUT", "/api/admin/news/" + id, admin, Map.of("title", "测试新闻", "content", articleText, "published", true)));
+  var publicNews = call("GET", "/api/news", null, null);status(200, publicNews);
+  assertEquals(articleText.substring(0,180),body(publicNews).get("items").get(0).get("summary").asText());
+  assertEquals(newsCover,body(publicNews).get("items").get(0).get("cover_id").asLong());
+  var fullArticle = call("GET", article, null, null);status(200, fullArticle);
+  assertEquals(articleText,body(fullArticle).get("content").asText());
+  assertEquals(newsCover,body(fullArticle).get("cover_id").asLong());
+  status(409, call("DELETE", "/api/admin/news/" + id, admin, null));
+  status(403, call("GET", "/api/admin/overview", student, null));
+  var dashboard = call("GET", "/api/admin/overview", admin, null);
+  status(200, dashboard);
+  assertEquals(1, body(dashboard).get("totals").get("news").asInt());
+  status(200, call("PUT", "/api/admin/news/" + id, admin, Map.of("title","测试新闻","content",articleText,"published",false,"clearCover",true)));
+  assertFalse(body(call("GET","/api/admin/news/"+id,admin,null)).hasNonNull("cover_id"));
+  status(204, call("DELETE", "/api/admin/news/" + id, admin, null));
+  status(404, call("GET", article, null, null));
+ }
+
+ @Test void verifiedPhoneSupportsBindingLoginAndResetWithoutCodeReuse() throws Exception {
+  String phone = "13900000001";
+  var inbox = new LinkedBlockingQueue<String>();
+  doAnswer(invocation -> { inbox.offer(invocation.getArgument(1)); return null; }).when(smsGateway).sendCode(eq(phone), anyString());
+  assertTrue(body(call("GET", "/api/auth/sms", null, null)).get("enabled").asBoolean());
+  status(400, call("POST", "/api/me/sms/code", student, Map.of("phone",phone,"currentPassword","incorrect")));
+  status(202, call("POST", "/api/me/sms/code", student, Map.of("phone",phone,"currentPassword",password)));
+  String bindCode = inbox.poll(5, TimeUnit.SECONDS);
+  assertNotNull(bindCode);
+  Map<String, String> bind = Map.of("phone", phone, "code", bindCode, "currentPassword", password);
+  status(400, call("PUT", "/api/me/sms/phone", student2, bind));
+  status(200, call("PUT", "/api/me/sms/phone", student, bind));
+  assertEquals("*******0001", body(call("GET", "/api/me/profile", student, null)).get("verified_phone").asText());
+  status(400, call("PUT", "/api/me/sms/phone", student, bind));
+  db.exec("UPDATE sms_challenges SET issued_at=NOW()-INTERVAL 61 SECOND WHERE phone=#{phone}", "phone", phone);
+  status(202, call("POST", "/api/auth/sms/code", null, Map.of("phone",phone,"purpose","LOGIN")));
+  String loginCode = inbox.poll(5, TimeUnit.SECONDS);
+  assertNotNull(loginCode);
+  status(400, call("POST", "/api/auth/sms/reset", null, Map.of("phone",phone,"code",loginCode,"newPassword","Replacement!42")));
+  var authenticated = call("POST", "/api/auth/sms/login", null, Map.of("phone",phone,"code",loginCode));
+  status(200, authenticated);
+  String smsSession = body(authenticated).get("token").asText();
+  status(400, call("POST", "/api/auth/sms/login", null, Map.of("phone",phone,"code",loginCode)));
+  db.exec("UPDATE sms_challenges SET issued_at=NOW()-INTERVAL 61 SECOND WHERE phone=#{phone}", "phone", phone);
+  status(202, call("POST", "/api/auth/sms/code", null, Map.of("phone",phone,"purpose","RESET")));
+  String resetCode = inbox.poll(5, TimeUnit.SECONDS);
+  assertNotNull(resetCode);
+  status(200, call("POST", "/api/auth/sms/reset", null, Map.of("phone",phone,"code",resetCode,"newPassword","Replacement!42")));
+  status(401, call("GET", "/api/me", smsSession, null));
+  status(200, call("POST", "/api/auth/login", null, Map.of("username","student","password","Replacement!42")));
+  String newPhone = "13900000002";
+  doAnswer(invocation -> { inbox.offer(invocation.getArgument(1)); return null; }).when(smsGateway).sendCode(eq(newPhone), anyString());
+  status(202, call("POST", "/api/auth/sms/code", null, Map.of("phone",newPhone,"purpose","REGISTER")));
+  String registrationCode = inbox.poll(5, TimeUnit.SECONDS);
+  assertNotNull(registrationCode);
+  status(201, call("POST", "/api/auth/sms/register", null, Map.of("phone",newPhone,"code",registrationCode,
+      "username","newstudent","displayName","新参赛者","password",password)));
+  assertEquals(1, db.count("SELECT COUNT(*) FROM verified_phones WHERE phone=#{phone}", "phone", newPhone));
+ }
+
  @Test void completeWorkflowAndFreeze()throws Exception{
   long cid=competition(),wid=enter(cid);judging(cid);assign(cid,wid);
   String a="/api/judge/assignments/"+assignment(wid,j1)+"/review",b="/api/judge/assignments/"+assignment(wid,j2)+"/review";
@@ -94,6 +240,18 @@ class WorkflowIntegrationTest {
   status(200,call("POST",base+"/join",student2,Map.of("code",code)));
   status(403,call("POST","/api/competitions/"+cid+"/entries",student2,work(file(student2,"WORK"))));
   var submitted=call("POST","/api/competitions/"+cid+"/entries",student,work(f));status(201,submitted);long wid=body(submitted).get("workId").asLong();
+  status(401,call("GET","/api/admin/teams",null,null));
+  status(403,call("GET","/api/admin/teams",student,null));
+  status(403,call("GET","/api/admin/teams",judge1,null));
+  var directory=mvc.perform(get("/api/admin/teams").param("q","共创").param("competitionId",String.valueOf(cid))
+      .header("Authorization","Bearer "+admin)).andReturn();
+  status(200,directory);
+  var found=body(directory);
+  assertEquals(1,found.get("total").asInt());
+  assertEquals(cid,found.get("items").get(0).get("competition_id").asLong());
+  assertEquals(2,found.get("items").get(0).get("member_count").asInt());
+  assertTrue(found.get("items").get(0).get("submitted").asBoolean());
+  assertEquals(0,body(call("GET","/api/admin/teams?competitionId="+(cid+1),admin,null)).get("total").asInt());
   var mine=body(call("GET","/api/me/entries",student2,null));assertEquals(1,mine.size());assertEquals("共创小队",mine.get(0).get("team_name").asText());assertEquals(0,mine.get(0).get("can_edit").asInt());
   long eid=mine.get(0).get("entry_id").asLong();status(200,call("GET","/api/files/"+f,student2,null));status(403,call("GET","/api/files/"+f,judge1,null));
   status(403,call("PUT","/api/me/entries/"+eid+"/work",student2,work(f)));
@@ -147,7 +305,15 @@ class WorkflowIntegrationTest {
  @Test void announcementsPublicationAndAuthorization()throws Exception{
   long cid=competition();var data=new HashMap<String,Object>();data.put("competitionId",cid);data.put("title","投稿说明更新");data.put("content","请提交原创设计，注意图片格式。");data.put("published",false);
   status(403,call("POST","/api/admin/announcements",student,data));var create=call("POST","/api/admin/announcements",admin,data);status(201,create);long id=body(create).get("id").asLong();
+  var hiddenList=call("GET","/api/public-announcements",null,null);status(200,hiddenList);
+  assertEquals(0,body(hiddenList).get("total").asInt());
+  status(404,call("GET","/api/public-announcements/"+id,null,null));
   assertEquals(0,body(call("GET","/api/competitions/"+cid+"/announcements",null,null)).size());data.put("published",true);status(200,call("PUT","/api/admin/announcements/"+id,admin,data));
+  var publicList=call("GET","/api/public-announcements",null,null);status(200,publicList);
+  assertEquals(1,body(publicList).get("total").asInt());
+  assertEquals(id,body(publicList).get("items").get(0).get("id").asLong());
+  assertEquals(data.get("content"),body(publicList).get("items").get(0).get("summary").asText());
+  status(200,call("GET","/api/public-announcements/"+id,null,null));
   assertEquals(1,body(call("GET","/api/competitions/"+cid+"/announcements",null,null)).size());status(409,call("DELETE","/api/admin/announcements/"+id,admin,null));
   data.put("published",false);status(200,call("PUT","/api/admin/announcements/"+id,admin,data));status(200,call("DELETE","/api/admin/announcements/"+id,admin,null));
  }
@@ -181,5 +347,71 @@ class WorkflowIntegrationTest {
    if(result==409){assertEquals(0,db.count("SELECT COUNT(*) FROM competition_results"));status(200,call("POST","/api/admin/competitions/"+cid+"/publish",admin,null));}
    assertEquals(1,db.count("SELECT COUNT(*) FROM competition_results"));assertEquals(91,body(call("GET","/api/competitions/"+cid+"/results",null,null)).get(0).get("average_score").asDouble());
   }finally{pool.shutdownNow();}
+ }
+
+ @Test void favoritesAreIdempotentAndPrivate()throws Exception{
+  long cid=competition();String path="/api/me/favorites/"+cid;
+  status(401,call("PUT",path,null,null));
+  status(200,call("PUT",path,student,null));status(200,call("PUT",path,student,null));
+  assertTrue(body(call("GET",path,student,null)).get("saved").asBoolean());
+  assertEquals(1,body(call("GET","/api/me/favorites",student,null)).get("total").asInt());
+  assertEquals(0,body(call("GET","/api/me/favorites",student2,null)).get("total").asInt());
+  status(200,call("DELETE",path,student2,null));assertTrue(body(call("GET",path,student,null)).get("saved").asBoolean());
+  status(200,call("DELETE",path,student,null));status(200,call("DELETE",path,student,null));
+  assertFalse(body(call("GET",path,student,null)).get("saved").asBoolean());
+  db.exec("UPDATE competitions SET status='DRAFT' WHERE id=#{c}","c",cid);
+  status(404,call("PUT",path,student,null));status(400,call("GET","/api/me/favorites?page=0",student,null));
+ }
+ @Test void galleryOnlyExposesPublishedResultsAndSupportsFilters()throws Exception{
+  long cid=competition(),wid=enter(cid);
+  assertEquals(0,body(call("GET","/api/gallery",null,null)).get("total").asInt());
+  status(404,call("GET","/api/gallery/"+wid,null,null));
+  judging(cid);assign(cid,wid);
+  for(String token:List.of(judge1,judge2))status(200,call("PUT","/api/judge/assignments/"+assignment(wid,token.equals(judge1)?j1:j2)+"/review",token,Map.of("score",93,"comment","完整的设计说明")));
+  status(200,call("PUT","/api/admin/competitions/"+cid+"/works/"+wid+"/award",admin,Map.of("label","一等奖")));
+  status(200,call("POST","/api/admin/competitions/"+cid+"/publish",admin,null));
+  var gallery=call("GET","/api/gallery?q=原创&category=文化&awarded=true",null,null);status(200,gallery);
+  assertEquals(1,body(gallery).get("total").asInt());assertEquals(wid,body(gallery).get("items").get(0).get("work_id").asLong());
+  assertEquals(0,body(call("GET","/api/gallery?category=影像",null,null)).get("total").asInt());
+  var detail=call("GET","/api/gallery/"+wid,null,null);status(200,detail);assertTrue(body(detail).has("description"));assertFalse(body(detail).has("password_hash"));
+  status(400,call("GET","/api/gallery?page=0",null,null));
+ }
+ @Test void inboxScopesAuditMessagesAndPersistsReadState()throws Exception{
+  long cid=competition(),wid=enter(cid);
+  status(200,call("PUT","/api/admin/competitions/"+cid+"/works/"+wid+"/audit",admin,Map.of("status","REJECTED","comment","需要补充原创说明")));
+  var feed=body(call("GET","/api/me/notifications",student,null));assertEquals(1,feed.get("unread").asInt());
+  String key=feed.get("items").get(0).get("key").asText();assertEquals("AUDIT",feed.get("items").get(0).get("kind").asText());
+  assertEquals(0,body(call("GET","/api/me/notifications",student2,null)).get("unread").asInt());
+  status(400,call("PUT","/api/me/notifications/read",student2,Map.of("keys",List.of(key))));
+  status(200,call("PUT","/api/me/notifications/read",student,Map.of("keys",List.of(key))));
+  status(200,call("PUT","/api/me/notifications/read",student,Map.of("keys",List.of(key,key))));
+  assertEquals(0,body(call("GET","/api/me/notifications",student,null)).get("unread").asInt());
+  status(200,call("PUT","/api/admin/competitions/"+cid+"/works/"+wid+"/audit",admin,Map.of("status","APPROVED","comment","补充后通过")));
+  assertEquals(1,body(call("GET","/api/me/notifications",student,null)).get("unread").asInt());
+  status(401,call("GET","/api/me/notifications",null,null));
+ }
+ @Test void watchedAnnouncementsAndDeadlinesDoNotBecomeGlobalSpam()throws Exception{
+  long cid=competition();db.exec("UPDATE competitions SET deadline=DATE_ADD(NOW(),INTERVAL 2 DAY) WHERE id=#{c}","c",cid);
+  db.exec("INSERT INTO announcements(competition_id,title,content,published,author_id) VALUES(#{c},'已发布公告','真实公告内容',1,#{a}),(#{c},'草稿不能外泄','内部内容',0,#{a})","c",cid,"a",adminId);
+  assertEquals(0,body(call("GET","/api/me/notifications",student,null)).get("items").size());
+  status(200,call("PUT","/api/me/favorites/"+cid,student,null));
+  var feed=body(call("GET","/api/me/notifications",student,null));assertEquals(2,feed.get("items").size());
+  assertFalse(feed.toString().contains("草稿不能外泄"));
+  status(200,call("DELETE","/api/me/favorites/"+cid,student,null));
+  assertEquals(0,body(call("GET","/api/me/notifications",student,null)).get("items").size());
+ }
+ @Test void galleryPaginationUsesStableOrderAndNoCrossPageDuplicates()throws Exception{
+  long cid=competition(),wid=enter(cid);judging(cid);assign(cid,wid);
+  db.exec("INSERT INTO reviews(assignment_id,score,comment) SELECT id,90,'测试评分' FROM judge_assignments WHERE work_id=#{w}","w",wid);
+  status(200,call("POST","/api/admin/competitions/"+cid+"/publish",admin,null));
+  long fid=Database.id(db.one("SELECT file_id FROM works WHERE id=#{w}","w",wid),"file_id");
+  for(int i=0;i<13;i++){
+   long u=user("gallery_user"+i,"PARTICIPANT"),e=db.insert("INSERT INTO entries(competition_id,user_id) VALUES(#{c},#{u})","c",cid,"u",u);
+   long w=db.insert("INSERT INTO works(entry_id,title,description,file_id,audit_status) VALUES(#{e},#{t},'分页测试说明',#{f},'APPROVED')","e",e,"t","分页作品"+i,"f",fid);
+   db.exec("INSERT INTO competition_results(competition_id,work_id,average_score,rank_no) VALUES(#{c},#{w},80,#{rank})","c",cid,"w",w,"rank",i+2);
+  }
+  var first=body(call("GET","/api/gallery?page=1",null,null));var second=body(call("GET","/api/gallery?page=2",null,null));
+  assertEquals(14,first.get("total").asInt());assertEquals(12,first.get("items").size());assertEquals(2,second.get("items").size());
+  Set<Long> ids=new HashSet<>();for(var row:first.get("items"))assertTrue(ids.add(row.get("work_id").asLong()));for(var row:second.get("items"))assertTrue(ids.add(row.get("work_id").asLong()));
  }
 }
