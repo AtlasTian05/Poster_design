@@ -1,5 +1,8 @@
 import {createRouter,createWebHistory} from 'vue-router'
 import {auth,notify} from '@/utils/request'
+import {accountRoles,signedInDestination} from '@/utils/roles'
+
+const routeRetryKey='jianxing.routeRetry'
 const router=createRouter({history:createWebHistory(),scrollBehavior(to,from,saved){
  if(saved)return saved
  if(to.path==='/'&&to.hash==='#calls')return {el:'#calls',top:24}
@@ -18,7 +21,7 @@ const router=createRouter({history:createWebHistory(),scrollBehavior(to,from,sav
  {path:'/profile',component:()=>import('@/views/personal-center/Profile.vue'),meta:{login:true}},
  {path:'/profile/phone',component:()=>import('@/views/personal-center/SmsAccess.vue'),meta:{login:true,bindPhone:true}},
  {path:'/certificates',component:()=>import('@/views/personal-center/Certificates.vue'),meta:{role:'PARTICIPANT'}},
- {path:'/login',component:()=>import('@/views/Login.vue')},
+ {path:'/login',name:'login',component:()=>import('@/views/Login.vue')},
  {path:'/sms',component:()=>import('@/views/personal-center/SmsAccess.vue')},
  {path:'/mine',component:()=>import('@/views/personal-center/competition/index.vue'),meta:{role:'PARTICIPANT'}},
  {path:'/judge',component:()=>import('@/views/competitionjudge/index.vue'),meta:{role:'JUDGE'}},
@@ -27,13 +30,36 @@ const router=createRouter({history:createWebHistory(),scrollBehavior(to,from,sav
  {path:'/admin/announcements',component:()=>import('@/views/admin/Announcements.vue'),meta:{role:'ADMIN'}},
  {path:'/admin/news',component:()=>import('@/views/admin/News.vue'),meta:{role:'ADMIN'}},
  {path:'/admin/overview',component:()=>import('@/views/admin/Overview.vue'),meta:{role:'ADMIN'}},
+ {path:'/admin/entries',component:()=>import('@/views/admin/SubmissionDirectory.vue'),meta:{role:'ADMIN'}},
  {path:'/admin/competitions/:id/entries',component:()=>import('@/views/admin/Entries.vue'),meta:{role:'ADMIN'}},
  {path:'/admin',component:()=>import('@/views/admin/Competition.vue'),meta:{role:'ADMIN'}},
  {path:'/:pathMatch(.*)*',component:()=>import('@/views/NotFound.vue')}
 ]})
 router.beforeEach(to=>{
+ const role=auth.user?.role
+ if(to.name==='login'&&auth.token&&Object.hasOwn(accountRoles,role))return signedInDestination(router,role,to.query.redirect)
  if((to.meta.role||to.meta.login)&&!auth.token)return {path:'/login',query:{redirect:to.fullPath}}
- if(to.meta.role&&auth.user?.role!==to.meta.role){notify('当前账号无法访问此页面','error');return '/'}
+ if(to.meta.role&&role!==to.meta.role){notify('当前账号无法访问此页面','error');return '/'}
  return true
+})
+
+router.onError((error,to)=>{
+ const chunkError=/dynamically imported module|importing a module script failed|unable to preload CSS/i.test(error.message)
+ if(chunkError){
+  const destination=router.resolve(to.fullPath).href
+  try{
+   // A deployment can remove lazy modules while a tab still uses the previous entry script.
+   if(sessionStorage.getItem(routeRetryKey)!==destination){
+    sessionStorage.setItem(routeRetryKey,destination)
+    window.location.replace(destination)
+    return
+   }
+  }catch{}
+ }
+ notify('页面加载失败，请刷新后重试。','error')
+})
+
+router.afterEach((to,from,failure)=>{
+ if(!failure)try{sessionStorage.removeItem(routeRetryKey)}catch{}
 })
 export default router

@@ -76,7 +76,9 @@ def generate():
  DEST.mkdir(exist_ok=True);events=[];counter=0
  legacy={0:[('student',3)],1:[('student',4)],2:[('student2',0)],3:[('student2',1),('student',2)],6:[('demo_artist01',5)]}
  for i,(title,cat,state,days,brief,names) in enumerate(SPECS):
-  key=f'catalog-cover-{i+1:02}.png';draw_poster(DEST/key,title,i+1)
+  key=f'catalog-cover-{i+1:02}.png'
+  if not (DEST/key).is_file():
+   draw_poster(DEST/key,title,i+1)
   rules='\n\n投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。\n\n评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。'
   event=dict(title=title,category=cat,status=state,deadlineDays=days,description=brief+rules,cover=key,featured=i in [5,8,15],legacyId=i+1 if i<7 else None,works=[])
   if i<7:

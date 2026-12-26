@@ -1,4 +1,5 @@
 <script setup>
+import { imageAccept } from '@/utils/imageUpload'
 import {onMounted, reactive, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import api, {auth, notify, session} from '@/utils/request'
@@ -85,7 +86,7 @@ onMounted(async () => {
         <div class="profile-avatar">
           <PosterImage v-if="form.avatarId" :id="form.avatarId" alt="头像"/>
           <span v-else class="avatar">{{form.displayName.slice(0,1)}}</span>
-          <label>头像 <input type="file" accept="image/png,image/jpeg" :disabled="busy" @change="upload"></label>
+          <label>头像 <input type="file" :accept="imageAccept" :disabled="busy" @change="upload"></label>
           <button v-if="form.avatarId" type="button" class="button small" @click="form.avatarId=null">移除头像</button>
         </div>
         <label>显示名称<input v-model="form.displayName" maxlength="30" required></label>

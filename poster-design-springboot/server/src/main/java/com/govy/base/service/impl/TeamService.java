@@ -26,15 +26,20 @@ public class TeamService {
  }
  public List<Map<String,Object>> mine(){identity.role("PARTICIPANT");return db.list("SELECT t.id,t.name,t.competition_id,t.captain_id,c.title competition_title,c.status,(SELECT COUNT(*) FROM team_members x WHERE x.team_id=t.id) member_count,(SELECT COUNT(*) FROM entries e WHERE e.team_id=t.id) submitted FROM teams t JOIN team_members m ON m.team_id=t.id JOIN competitions c ON c.id=t.competition_id WHERE m.user_id=#{uid} ORDER BY t.id DESC","uid",identity.id());}
  private void available(long cid,long uid){require(db.count("SELECT COUNT(*) FROM entries WHERE competition_id=#{cid} AND user_id=#{uid}","cid",cid,"uid",uid)==0,409,"已个人投稿，不能再加入队伍");require(membership(cid,uid)==null,409,"你已加入本赛事的队伍");}
- private Map<String,Object> mutable(long cid,boolean captain){
+ private Map<String,Object> activeTeam(long cid,boolean captain){
   identity.role("PARTICIPANT");competitions.openForSubmission(competitions.lock(cid));var t=membership(cid,identity.id());require(t!=null,404,"你尚未加入队伍");
   if(captain)require(Database.id(t,"captain_id")==identity.id(),403,"仅队长可以管理队伍");
+  return t;
+ }
+ private Map<String,Object> mutable(long cid,boolean captain){
+  var t=activeTeam(cid,captain);
   require(db.count("SELECT COUNT(*) FROM entries WHERE team_id=#{id}","id",t.get("id"))==0,409,"已投稿，团队名单已锁定");return t;
  }
  @Transactional public Map<String,Object> create(long cid,TeamName r){
   identity.role("PARTICIPANT");competitions.openForSubmission(competitions.lock(cid));available(cid,identity.id());
   long id=db.insert("INSERT INTO teams(competition_id,captain_id,name,invite_code) VALUES(#{cid},#{uid},#{name},#{code})","cid",cid,"uid",identity.id(),"name",r.name().trim(),"code",code());
-  db.exec("INSERT INTO team_members(team_id,competition_id,user_id) VALUES(#{id},#{cid},#{uid})","id",id,"cid",cid,"uid",identity.id());return current(cid);
+  db.exec("INSERT INTO team_members(team_id,competition_id,user_id) VALUES(#{id},#{cid},#{uid})","id",id,"cid",cid,"uid",identity.id());
+  return current(cid);
  }
  @Transactional public Map<String,Object> join(long cid,String invitation){
   identity.role("PARTICIPANT");competitions.openForSubmission(competitions.lock(cid));available(cid,identity.id());
@@ -48,11 +53,14 @@ public class TeamService {
 
  @Transactional
  public void advisor(long cid, String advisor) {
-  var team = mutable(cid, true);
+  var team = activeTeam(cid, true);
+  var names = Arrays.stream(advisor.split("[、，,\\r\\n]+"))
+      .map(String::strip).filter(name -> !name.isEmpty()).distinct().toList();
+  require(names.stream().allMatch(name -> name.length() <= 80),400,"每位指导教师的姓名不能超过 80 字");
   db.exec("""
       INSERT INTO team_details(team_id,advisor) VALUES(#{id},#{name})
       ON DUPLICATE KEY UPDATE advisor=#{name}
-      """, "id", team.get("id"), "name", advisor.trim());
+      """, "id", team.get("id"), "name", String.join("、", names));
  }
 
  @Transactional

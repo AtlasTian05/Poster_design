@@ -293,7 +293,6 @@ tbody tr:hover{background:var(--soft)}
 .team-join-grid label{font-size:11px;flex:1;min-width:0}
 .team-join-grid input{font-size:11px;width:100%}
 .team-join-grid .button{white-space:nowrap;min-height:42px}
-.team-lock-note{font-size:11px;color:var(--muted);line-height:1.9}
 .team-confirm{padding:15px;border:1px solid var(--line);border-radius:8px}
 .team-confirm p{font-size:12px;margin-bottom:12px}
 .team-confirm .button{margin-right:10px}

@@ -15,11 +15,10 @@ def main():
  users={};hash_=bcrypt.hashpw(b'JianxingDemo!2026',bcrypt.gensalt()).decode()
  for u in catalog['users']:users[u['username']]=insert('users',dict(username=u['username'],display_name=u['displayName'],role=u['role'],password_hash=hash_))
  names={u['username']:u['displayName'] for u in catalog['users']}
- covers={}
  def file(owner,key,purpose):
   shutil.copyfile(SRC/key,seed/key);return insert('stored_files',dict(owner_id=owner,storage_key=key,purpose=purpose,byte_size=(SRC/key).stat().st_size))
  for c in catalog['competitions']:
-  state=c['status'];covers[c['cover']]=file(users['admin'],c['cover'],'COVER');cid=insert('competitions',dict(title=c['title'],category=c['category'],description=c['description'],deadline=str(datetime.date.today()+datetime.timedelta(days=c['deadlineDays']))+' 18:00:00',cover_id=covers[c['cover']],status=state,featured=int(c['featured'])))
+  state=c['status'];cover=file(users['admin'],c['cover'],'COVER');cid=insert('competitions',dict(title=c['title'],category=c['category'],description=c['description'],deadline=str(datetime.date.today()+datetime.timedelta(days=c['deadlineDays']))+' 18:00:00',cover_id=cover,status=state,featured=int(c['featured'])))
   for index,w in enumerate(c['works']):
    owner=users[w['owner']];team=None
    if w.get('teamMembers'):
@@ -37,7 +36,7 @@ def main():
      recipients='、'.join(names[login] for login in (w.get('teamMembers') or [w['owner']]))
      rows.append(f'INSERT INTO award_certificates(result_id,recipient_names) VALUES({result_id},{q(recipients)});')
   for title,content,published in [('创作与投稿须知 · '+c['title'].split(' · ')[0],c['description'],1),('评审结果与作品展已开放' if state=='PUBLISHED' else '原创性与团队协作说明','已完成双评委评分，公开结果和作品可在赛事详情与作品展中查看。' if state=='PUBLISHED' else '请保留原创过程，团队投稿前核对成员。',1),('后续展览安排（草稿）','后续展览时间待定。',0)]:insert('announcements',dict(competition_id=cid,title=title,content=content,published=published,author_id=users['admin']))
- insert('platform_news',dict(title='公开作品展开放浏览',content='作品展汇集已公布赛事的公开作品。可以按类别筛选或搜索作品名，打开作品可查看海报、设计说明和发布结果。',author_id=users['admin'],cover_id=covers.get('catalog-cover-10.png'),published=1,published_at=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')))
+ insert('platform_news',dict(title='公开作品展开放浏览',content='作品展汇集已公布赛事的公开作品。可以按类别筛选或搜索作品名，打开作品可查看海报、设计说明和发布结果。',author_id=users['admin'],published=1,published_at=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')))
  header='-- FICTIONAL LOCAL DEMO ONLY. Import only into an EMPTY database.\n-- PUBLIC demo password for every fixture account: JianxingDemo!2026\n-- Never use this password in production. Copy seed-files/* into APP_STORAGE; APP_SEED=false.\n'
- (ROOT/'sql/initialize-with-demo.sql').write_text(header+(ROOT/'sql/schema.sql').read_text(encoding='utf-8')+'\nSTART TRANSACTION;\n'+'\n'.join(rows)+'\nCOMMIT;\n',encoding='utf-8',newline=chr(10));print(counts)
+ (ROOT/'sql/initialize-with-demo.sql').write_text(header+(ROOT/'sql/schema.sql').read_text(encoding='utf-8')+'\nSTART TRANSACTION;\n'+'\n'.join(rows)+'\nCOMMIT;\n\n'+(ROOT/'sql/seed-editorial-covers.sql').read_text(encoding='utf-8')+'\n'+(ROOT/'sql/seed-platform-news.sql').read_text(encoding='utf-8'),encoding='utf-8',newline=chr(10));print(counts)
 if __name__=='__main__':main()

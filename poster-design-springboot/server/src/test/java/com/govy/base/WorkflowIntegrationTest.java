@@ -69,9 +69,11 @@ class WorkflowIntegrationTest {
  @Test void invitationsRequireRecipientConsentAndRespectLocking() throws Exception {
   long cid = competition();
   String team = "/api/competitions/" + cid + "/team";
-  status(201, call("POST", team, student, Map.of("name", "原型队")));
-  status(200, call("PUT", team + "/advisor", student, Map.of("advisor", "周老师")));
-  assertEquals("周老师", body(call("GET", team, student, null)).get("advisor").asText());
+  var created = call("POST", team, student, Map.of("name", "原型队"));
+  status(201, created);
+  assertEquals("", body(created).get("advisor").asText());
+  status(200, call("PUT", team + "/advisor", student, Map.of("advisor", " 周老师\n李老师、周老师 ")));
+  assertEquals("周老师、李老师", body(call("GET", team, student, null)).get("advisor").asText());
   status(201, call("POST", team + "/invitations", student, Map.of("username", "student2")));
   status(409, call("POST", team + "/invitations", student, Map.of("username", "student2")));
   assertTrue(body(call("GET", team, student2, null)).isEmpty());
@@ -86,8 +88,16 @@ class WorkflowIntegrationTest {
   status(201, call("POST", team + "/invitations", student, Map.of("username", "student2")));
   status(200, call("PUT", response, student2, Map.of("status", "ACCEPTED")));
   assertEquals(2, body(call("GET", team, student2, null)).get("members").size());
+  assertEquals("周老师、李老师", body(call("GET", team, student2, null)).get("advisor").asText());
   status(403, call("PUT", team + "/advisor", student2, Map.of("advisor", "其他名字")));
   assertEquals("ACCEPTED", body(call("GET", "/api/me/team-invitations?sent=true", student, null)).get(0).get("status").asText());
+  enter(cid);
+  status(200, call("PUT", team + "/advisor", student, Map.of("advisor", "王老师\n李老师")));
+  assertEquals("王老师、李老师", body(call("GET", team, student2, null)).get("advisor").asText());
+  assertEquals("王老师、李老师", body(call("GET", "/api/admin/competitions/" + cid + "/teams", admin, null)).get(0).get("advisor").asText());
+  assertEquals("王老师、李老师", body(call("GET", "/api/admin/teams", admin, null)).get("items").get(0).get("advisor").asText());
+  db.exec("UPDATE competitions SET deadline='2020-01-01' WHERE id=#{id}","id",cid);
+  status(409, call("PUT", team + "/advisor", student, Map.of("advisor", "周老师")));
  }
 
  @Test void publishedWorksSupportIdempotentLikesAndFrozenAwardCertificates() throws Exception {
@@ -215,6 +225,13 @@ class WorkflowIntegrationTest {
  }
  @Test void privateFilesAndInvalidImages()throws Exception{
   long f=file(student,"WORK");status(403,call("GET","/api/files/"+f,null,null));status(403,call("GET","/api/files/"+f,student2,null));status(403,call("GET","/api/files/"+f,judge1,null));status(200,call("GET","/api/files/"+f,student,null));
+  var jpeg=new java.io.ByteArrayOutputStream();
+  var photo=new java.awt.image.BufferedImage(32,24,java.awt.image.BufferedImage.TYPE_INT_RGB);
+  assertTrue(javax.imageio.ImageIO.write(photo,"jpeg",jpeg));
+  var uploaded=mvc.perform(multipart("/api/files").file(new MockMultipartFile("file","poster.jpg","image/jpeg",jpeg.toByteArray())).header("Authorization","Bearer "+student)).andReturn();
+  status(201,uploaded);
+  long jpegId=body(uploaded).get("id").asLong();
+  status(200,call("GET","/api/files/"+jpegId,student,null));
   for(String fake:List.of("<svg xmlns='http://www.w3.org/2000/svg'/>","not an image")){
    var r=mvc.perform(multipart("/api/files").file(new MockMultipartFile("file","fake.png","image/png",fake.getBytes())).header("Authorization","Bearer "+student)).andReturn();status(400,r);
   }
@@ -313,8 +330,18 @@ class WorkflowIntegrationTest {
   assertEquals(1,body(publicList).get("total").asInt());
   assertEquals(id,body(publicList).get("items").get(0).get("id").asLong());
   assertEquals(data.get("content"),body(publicList).get("items").get(0).get("summary").asText());
-  status(200,call("GET","/api/public-announcements/"+id,null,null));
+  assertFalse(body(publicList).get("items").get(0).hasNonNull("cover_id"));
+  long cover=file(admin,"COVER");
+  data.put("coverId",cover);
+  status(200,call("PUT","/api/admin/announcements/"+id,admin,data));
+  data.remove("coverId");
+  status(200,call("PUT","/api/admin/announcements/"+id,admin,data));
+  var publicDetail=call("GET","/api/public-announcements/"+id,null,null);
+  status(200,publicDetail);
+  assertEquals(cover,body(publicDetail).get("cover_id").asLong());
   assertEquals(1,body(call("GET","/api/competitions/"+cid+"/announcements",null,null)).size());status(409,call("DELETE","/api/admin/announcements/"+id,admin,null));
+  data.put("clearCover",true);status(200,call("PUT","/api/admin/announcements/"+id,admin,data));
+  assertFalse(body(call("GET","/api/public-announcements/"+id,null,null)).hasNonNull("cover_id"));
   data.put("published",false);status(200,call("PUT","/api/admin/announcements/"+id,admin,data));status(200,call("DELETE","/api/admin/announcements/"+id,admin,null));
  }
  @Test void managedAccountsAndDisabledJudgeGuards()throws Exception{

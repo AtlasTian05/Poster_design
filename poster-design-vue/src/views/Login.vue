@@ -2,7 +2,7 @@
 import {ref,computed,onMounted} from 'vue'
 import {useRouter,useRoute} from 'vue-router'
 import api,{session,notify} from '@/utils/request'
-import {accountRoles} from '@/utils/roles'
+import {accountRoles,signedInDestination} from '@/utils/roles'
 const router=useRouter(),route=useRoute(),register=ref(false),busy=ref(false),showPassword=ref(false),error=ref('')
 const username=ref(''),password=ref(''),displayName=ref('')
 const roleChoices=Object.entries(accountRoles)
@@ -43,19 +43,17 @@ function stopDrag(){gesture=null;dragPosition.value=null}
 async function submit(){
  if(busy.value)return
  busy.value=true;error.value=''
+ let dest
  try{
   if(register.value){await api.post('/auth/register',{username:username.value.trim(),password:password.value,displayName:displayName.value.trim()},{silent:true});notify('注册成功，请登录');selectedRole.value='PARTICIPANT';switchMode(false);return}
   const data=await api.post('/auth/login',{username:username.value.trim(),password:password.value},{silent:true})
-  const role=data.user.role
+  const role=data?.user?.role
+  if(!data?.token||!Object.hasOwn(accountRoles,role)){error.value='登录服务返回异常，请刷新页面后重试。';return}
   if(selectedRole.value!==role){error.value=`该账号的身份为${accountRoles[role].label}。`;return}
   session(data)
-  let dest=accountRoles[role].home
-  if(redirect.value){
-   const targetRole=router.resolve(redirect.value).meta.role
-   if(!targetRole||targetRole===role)dest=redirect.value
-  }
-  await router.push(dest)
- }catch(e){error.value=e.response?.data?.message||'暂时无法连接，请稍后重试'}finally{busy.value=false}
+  dest=signedInDestination(router,role,redirect.value)
+ }catch(e){error.value=e.response?.data?.message||'登录服务暂不可用，请稍后再次点击登录。'}finally{busy.value=false}
+ if(dest)await router.replace(dest).catch(()=>{})
 }
 </script>
 <template>

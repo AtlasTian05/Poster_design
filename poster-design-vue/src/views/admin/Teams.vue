@@ -70,10 +70,10 @@ onMounted(async()=>{
    <p class="muted team-total">共 {{total}} 支队伍</p>
    <div class="table-wrap">
     <table class="team-directory">
-     <thead><tr><th scope="col">队伍</th><th scope="col">赛事</th><th scope="col">队长</th><th scope="col">人数</th><th scope="col">投稿状态</th><th scope="col">操作</th></tr></thead>
+     <thead><tr><th scope="col">队伍</th><th scope="col">赛事</th><th scope="col">队长</th><th scope="col">指导教师</th><th scope="col">人数</th><th scope="col">投稿状态</th><th scope="col">操作</th></tr></thead>
      <tbody>
       <tr v-for="team in teams" :key="team.id">
-       <th scope="row">{{team.name}}</th><td>{{team.competition_title}}</td><td>{{team.captain_name}}</td><td>{{team.member_count}}</td>
+       <th scope="row">{{team.name}}</th><td>{{team.competition_title}}</td><td>{{team.captain_name}}</td><td>{{team.advisor || "—"}}</td><td>{{team.member_count}}</td>
        <td><span :class="['status',Number(team.submitted)?'open':'judging']">{{Number(team.submitted)?'已投稿':'组队中'}}</span></td>
        <td class="team-actions">
         <RouterLink class="accent" :to="teamDestination(team,'teams')">查看名单</RouterLink>

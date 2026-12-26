@@ -7,7 +7,8 @@
 | PUT /api/gallery/{workId}/like，DELETE 同路径 | 对已公开作品点赞或取消，重复操作不增加重复记录。作品详情返回当前账号状态与总数。 |
 | GET、PUT /api/me/profile | 查看、更新本人显示名称、学校、邮箱、联系手机号、性别和头像。 |
 | PUT /api/me/password | 校验当前密码并修改，旧会话随凭据版本失效。 |
-| PUT /api/competitions/{id}/team/advisor | 队长在有效征集期更新指导教师。 |
+| POST /api/competitions/{id}/team | 使用 `name` 创建队伍。 |
+| PUT /api/competitions/{id}/team/advisor | 建队后，队长在征集截止前直接更新指导教师名单。`advisor` 支持每行一位，保存后可继续更换或移除。 |
 | POST /api/competitions/{id}/team/invitations | 队长按参赛账号发出邀请。 |
 | GET /api/me/team-invitations | 通过 sent 和 page 查询收到或发出的邀请。 |
 | PUT /api/me/team-invitations/{competitionId}/{id} | 受邀人接受或拒绝，发出方可撤回。接受时复用同赛事唯一成员和名额约束。 |

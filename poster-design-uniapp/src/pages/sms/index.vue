@@ -1,7 +1,7 @@
 <script setup>
 import {computed,ref} from 'vue'
 import {onLoad,onUnload} from '@dcloudio/uni-app'
-import {auth,loginRedirect,request,session} from '../../api'
+import {auth,completeLogin,loginRedirect,request} from '../../api'
 
 const mode=ref('LOGIN'),binding=ref(false),next=ref('')
 const phone=ref(''),code=ref(''),password=ref('')
@@ -46,10 +46,7 @@ async function submit() {
    uni.redirectTo({url:'/pages/login/index'})
   } else {
    const data=await request('/auth/sms/login','POST',base)
-   if(data.user.role!=='PARTICIPANT'){uni.showToast({title:'教师和管理员请在网站端登录',icon:'none'});return}
-   session(data)
-   if(next.value)uni.redirectTo({url:next.value})
-   else uni.switchTab({url:'/pages/mine/index'})
+   completeLogin(data,next.value)
   }
  } catch {} finally {busy.value=false}
 }

@@ -1,4 +1,5 @@
 <script setup>
+import { imageAccept, canUploadImage, imageUploadNotice } from '@/utils/imageUpload'
 import {reactive, ref, watch} from 'vue'
 import api, {dateText, notify} from '@/utils/request'
 import AdminNav from '@/components/AdminNav.vue'
@@ -36,7 +37,7 @@ async function uploadCover(event) {
   const file=event.target.files[0]
   event.target.value=''
   if(!file||busy.value||uploading.value)return
-  if(!['image/png','image/jpeg'].includes(file.type)||file.size>8*1024*1024){notify('请选择不超过 8 MB 的 PNG 或 JPEG 图片','error');return}
+  if(!canUploadImage(file)){notify(imageUploadNotice,'error');return}
   uploading.value=true
   try{
     const data=new FormData()
@@ -82,7 +83,7 @@ watch(page, load, {immediate:true})
       <div class="editor-cover">
         <div v-if="article.coverId" class="cover-preview"><PosterImage :id="article.coverId" alt="新闻封面" preview /></div>
         <div>
-          <label>封面图片<input type="file" accept="image/png,image/jpeg" :disabled="busy||uploading" @change="uploadCover"></label>
+          <label>封面图片<input type="file" :accept="imageAccept" :disabled="busy||uploading" @change="uploadCover"></label>
           <span v-if="uploading" class="muted" role="status">正在上传…</span>
           <button v-if="article.coverId" type="button" class="text-button accent" :disabled="busy||uploading" @click="article.coverId=null;article.clearCover=true">移除封面</button>
         </div>

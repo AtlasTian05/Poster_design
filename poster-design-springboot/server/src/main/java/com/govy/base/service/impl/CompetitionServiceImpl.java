@@ -6,7 +6,17 @@ import java.time.*;import java.util.*;import static com.govy.common.BusinessExce
  private final Database db;private final Identity identity;private final FileStorageService files;
  public CompetitionServiceImpl(Database db,Identity identity,FileStorageService files){this.db=db;this.identity=identity;this.files=files;}
  public List<Map<String,Object>> list(String q,String category,String status,int page){return db.list("SELECT c.id,c.title,c.category,c.description,c.cover_id,c.status,DATE_FORMAT(c.deadline,'%Y-%m-%dT%H:%i:%s') deadline,(SELECT COUNT(*) FROM entries e WHERE e.competition_id=c.id) entry_count FROM competitions c WHERE c.status<>'DRAFT' AND (#{q}='' OR c.title LIKE CONCAT('%',#{q},'%')) AND (#{category}='' OR c.category=#{category}) AND (#{status}='' OR c.status=#{status}) ORDER BY c.id DESC LIMIT 24 OFFSET #{offset}","q",q,"category",category,"status",status,"offset",(page-1)*24);}
- public List<Map<String,Object>> admin(){identity.role("ADMIN");return db.list("SELECT c.*,DATE_FORMAT(c.deadline,'%Y-%m-%dT%H:%i:%s') deadline,(SELECT COUNT(*) FROM entries e WHERE e.competition_id=c.id) entry_count FROM competitions c ORDER BY c.id DESC");}
+ public List<Map<String,Object>> admin(){
+  identity.role("ADMIN");
+  return db.list("""
+      SELECT c.*, DATE_FORMAT(c.deadline,'%Y-%m-%dT%H:%i:%s') deadline,
+             (SELECT COUNT(*) FROM entries e WHERE e.competition_id=c.id) entry_count,
+             (SELECT COUNT(*) FROM teams t WHERE t.competition_id=c.id) team_count,
+             (SELECT COUNT(*) FROM entries e JOIN works w ON w.entry_id=e.id
+              WHERE e.competition_id=c.id AND w.audit_status='PENDING') pending_count
+      FROM competitions c ORDER BY c.id DESC
+      """);
+ }
  public Map<String,Object> detail(long id){var c=db.one("SELECT c.*,DATE_FORMAT(c.deadline,'%Y-%m-%dT%H:%i:%s') deadline,(SELECT COUNT(*) FROM entries e WHERE e.competition_id=c.id) entry_count FROM competitions c WHERE c.id=#{id}","id",id);require(c!=null&&(!"DRAFT".equals(c.get("status"))||"ADMIN".equals(identity.role())),404,"赛事不存在");return c;}
  public Map<String,Object> lock(long id){var c=db.one("SELECT * FROM competitions WHERE id=#{id} FOR UPDATE","id",id);require(c!=null,404,"赛事不存在");return c;}
  private LocalDateTime deadline(Map<String,Object> c){Object value=c.get("deadline");return value instanceof LocalDateTime d?d:((java.sql.Timestamp)value).toLocalDateTime();}

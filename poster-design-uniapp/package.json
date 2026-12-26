@@ -9,15 +9,15 @@
     "test:address": "node --test tests/server-address.test.mjs"
   },
   "dependencies": {
-    "@dcloudio/uni-app": "3.0.0-5030320261023001",
-    "@dcloudio/uni-app-plus": "3.0.0-5030320261023001",
-    "@dcloudio/uni-components": "3.0.0-5030320261023001",
-    "@dcloudio/uni-h5": "3.0.0-5030320261023001",
+    "@dcloudio/uni-app": "3.0.0-5030920261208003",
+    "@dcloudio/uni-app-plus": "3.0.0-5030920261208003",
+    "@dcloudio/uni-components": "3.0.0-5030920261208003",
+    "@dcloudio/uni-h5": "3.0.0-5030920261208003",
     "vue": "3.4.21"
   },
   "devDependencies": {
     "@dcloudio/types": "3.4.31",
-    "@dcloudio/vite-plugin-uni": "3.0.0-5030320261023001",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
     "vite": "5.2.8",
     "sass": "1.77.8"
   }

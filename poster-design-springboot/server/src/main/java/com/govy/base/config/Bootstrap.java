@@ -61,12 +61,24 @@ public class Bootstrap implements ApplicationRunner {
     }
     index++;
    }
-   for(int n=0;n<3;n++)db.exec("INSERT INTO announcements(competition_id,title,content,published,author_id) VALUES(#{c},#{title},#{body},#{published},#{admin})","c",cid,"title",n==0?"创作与投稿须知 · "+c.get("title").asText().split(" · ")[0]:n==1?("PUBLISHED".equals(state)?"评审结果与作品展已开放":"原创性与团队协作说明"):"后续展览安排（草稿）","body",n==0?c.get("description").asText():n==1?"PUBLISHED".equals(state)?"赛事已完成双评委评分，公开结果与作品可在详情和作品展查看。":"请保留原创过程。组队投稿前核对成员，作品提交后名单锁定；收藏赛事不会自动报名。":"这是一条未发布的演示公告，不向游客展示。","published",n<2,"admin",admin);
+   String coverPrefix = c.get("cover").asText().replace("catalog-cover-", "editorial-announcement-").replace(".png", "");
+   for (int n = 0; n < 3; n++) {
+    String title = n == 0 ? "创作与投稿须知 · " + c.get("title").asText().split(" · ")[0]
+        : n == 1 ? ("PUBLISHED".equals(state) ? "评审结果与作品展已开放" : "原创性与团队协作说明") : "后续展览安排（草稿）";
+    String body = n == 0 ? c.get("description").asText()
+        : n == 1 ? ("PUBLISHED".equals(state) ? "赛事已完成双评委评分，公开结果与作品可在详情和作品展查看。"
+                : "请保留原创过程。组队投稿前核对成员，作品提交后名单锁定；收藏赛事不会自动报名。") : "后续展览时间待定。";
+    Long articleCover = n < 2 ? file(admin, coverPrefix + (n == 0 ? "-brief.png" : "-followup.png"), "COVER") : null;
+    db.exec("""
+        INSERT INTO announcements(competition_id,title,content,published,author_id,cover_id)
+        VALUES(#{competition},#{title},#{body},#{published},#{admin},#{cover})
+        ""","competition",cid,"title",title,"body",body,"published",n < 2,"admin",admin,"cover",articleCover);
+   }
   }
+  long galleryCover = file(admin, "editorial-news-gallery.png", "COVER");
   db.exec("""
       INSERT INTO platform_news(title,content,author_id,published,published_at,cover_id)
-      SELECT '公开作品展开放浏览','作品展汇集已公布赛事的公开作品。可以按类别筛选或搜索作品名，打开作品可查看海报、设计说明和发布结果。',#{id},1,NOW(),
-             (SELECT id FROM stored_files WHERE storage_key='catalog-cover-10.png')
-      """, "id", admin);
+      VALUES('公开作品展开放浏览','作品展汇集已公布赛事的公开作品。可以按类别筛选或搜索作品名，打开作品可查看海报、设计说明和发布结果。',#{author},1,NOW(),#{cover})
+      """, "author", admin, "cover", galleryCover);
  }
 }

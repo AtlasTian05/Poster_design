@@ -47,14 +47,14 @@ public class NewsService {
              FROM announcements a JOIN competitions c ON c.id=a.competition_id
              WHERE a.published=1 AND c.status<>'DRAFT'
              """;
-        var items = db.list("SELECT a.id,a.title,a.competition_id,a.updated_at,c.title competition_title,c.cover_id,LEFT(a.content,180) AS summary " + from
+        var items = db.list("SELECT a.id,a.title,a.competition_id,a.updated_at,c.title competition_title,a.cover_id,LEFT(a.content,180) AS summary " + from
                 + " ORDER BY a.updated_at DESC,a.id DESC LIMIT 12 OFFSET #{offset}", "offset", (page - 1) * PAGE_SIZE);
         return Map.of("items", items, "total", db.count("SELECT COUNT(*) " + from), "pageSize", PAGE_SIZE);
     }
 
     public Map<String, Object> announcement(long id) {
         var row = db.one("""
-             SELECT a.id,a.title,a.content,a.competition_id,a.updated_at,c.title competition_title,c.cover_id
+             SELECT a.id,a.title,a.content,a.competition_id,a.updated_at,c.title competition_title,a.cover_id
              FROM announcements a JOIN competitions c ON c.id=a.competition_id
              WHERE a.id=#{id} AND a.published=1 AND c.status<>'DRAFT'
              """, "id", id);

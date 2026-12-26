@@ -115,10 +115,12 @@ CREATE TABLE IF NOT EXISTS announcements (
  content TEXT NOT NULL,
  published TINYINT NOT NULL DEFAULT 0,
  author_id BIGINT NOT NULL,
+ cover_id BIGINT NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  FOREIGN KEY(competition_id) REFERENCES competitions(id),
  FOREIGN KEY(author_id) REFERENCES users(id),
+ CONSTRAINT fk_announcements_cover FOREIGN KEY(cover_id) REFERENCES stored_files(id) ON DELETE SET NULL,
  INDEX idx_announcements_competition(competition_id,published,updated_at)
 ) ENGINE=InnoDB;
 
@@ -163,7 +165,7 @@ CREATE TABLE IF NOT EXISTS work_likes (
 
 CREATE TABLE IF NOT EXISTS team_details (
  team_id BIGINT PRIMARY KEY,
- advisor VARCHAR(80) NOT NULL DEFAULT '',
+ advisor VARCHAR(800) NOT NULL DEFAULT '',
  FOREIGN KEY(team_id) REFERENCES teams(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 

@@ -8,6 +8,7 @@
   "vueVersion": "3",
   "app-plus": {
     "usingComponents": true,
+    "screenOrientation": ["portrait-primary"],
     "splashscreen": {
       "alwaysShowBeforeRender": true,
       "autoclose": true,

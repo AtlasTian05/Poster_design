@@ -12,7 +12,7 @@
 | 教师（评委） | 已分配任务、待评/已评筛选、评分评语、发布前修改、发布后冻结 |
 | 管理员 | 运营统计、赛事草稿及阶段控制、账号、跨赛事队伍查询、作品审核、双评委进度、奖项规则、结果发布、公告及新闻管理、推荐精选 |
 
-网站登录提供学生、教师、管理员三种身份。数据库角色 `JUDGE` 对应教师，受管理员分配后承担作品评审。`ADMIN` 对应管理员。手机 H5 供学生参赛，也可直接浏览公开内容。
+网站、手机 H5 和 App 均提供学生、教师、管理员三种登录身份。学生可组队投稿，`JUDGE` 对应教师，可在评审工作台查看任务并评分，`ADMIN` 对应管理员，可查看运营概览及赛事的投稿、评分和团队名单。游客可直接浏览公开内容。
 
 新增公开作品展（搜索/分类/获奖筛选/独立说明）、跨端赛事收藏、带持久化已读的站内消息中心。默认虚构样例为19场赛事、56份作品和34条公开成绩，封面与作品不再混用。自查与验证边界见[功能自查与提升](docs/功能自查与提升.md)。
 
@@ -38,6 +38,9 @@ sql/migrate-v2-teams.sql   旧课程版个人模型升级为团队模型，一�
 sql/migrate-v3-platform.sql 团队模型升级审核/公告/精选/奖项，一次性迁移
 sql/migrate-v4-discovery.sql 收藏与消息已读状态，非破坏性升级
 sql/migrate-v5-feature-parity.sql v1 功能补齐，保留现有业务数据
+sql/migrate-v6-news-covers.sql    为平台新闻添加封面
+sql/migrate-v7-announcement-covers.sql 为赛事公告添加独立封面
+sql/migrate-v8-team-advisors.sql       扩展指导教师名单字段
 tools/manage.py           构建、启动、隔离集成测试工具
 docs/                     运行、API、技术映射和素材说明
 ```
@@ -57,6 +60,8 @@ docs/                     运行、API、技术映射和素材说明
 ## 运行
 
 详见 [运行与验收](docs/运行与验收.md)。MySQL 数据库和应用用户需要先由部署者建立，不能把已有数据库直接当作测试库。
+
+已有数据库按顺序执行适用的 v6、v7、v8 迁移。升级演示库时，将 `sql/seed-files` 中的 `editorial-*.png` 和 `catalog-cover-*.png` 复制到 `APP_STORAGE`，再执行 `sql/seed-editorial-covers.sql` 和 `sql/seed-platform-news.sql`。配图的原始出处及授权见[素材来源](docs/editorial-image-credits.md)。
 
 ```powershell
 python tools/manage.py init

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.Map;
 
 @RestController
@@ -23,6 +24,7 @@ public class AdminOverviewController {
     public Map<String, Object> overview() {
         identity.role("ADMIN");
         return Map.of(
+                "today", LocalDate.now().toString(),
                 "totals", db.one("""
                     SELECT (SELECT COUNT(*) FROM users) users, (SELECT COUNT(*) FROM competitions) competitions,
                            (SELECT COUNT(*) FROM teams) teams, (SELECT COUNT(*) FROM works) works,
@@ -33,6 +35,17 @@ public class AdminOverviewController {
                 "statuses", db.list("SELECT status,COUNT(*) total FROM competitions GROUP BY status ORDER BY status"),
                 "accountRoles", db.list("SELECT role,COUNT(*) total FROM users GROUP BY role ORDER BY role"),
                 "categories", db.list("SELECT category,COUNT(*) total FROM competitions GROUP BY category ORDER BY total DESC,category"),
+                "upcoming", db.list("""
+                    SELECT c.id,c.title,c.category,DATE_FORMAT(c.deadline,'%Y-%m-%dT%H:%i:%s') deadline,
+                           (SELECT COUNT(*) FROM entries e WHERE e.competition_id=c.id) entry_count
+                    FROM competitions c WHERE c.status='OPEN' AND c.deadline>=NOW()
+                    ORDER BY c.deadline,c.id LIMIT 5
+                    """),
+                "scoreBands", db.list("""
+                    SELECT FLOOR(LEAST(r.average_score,99.99)/10)*10 AS band,COUNT(*) total
+                    FROM competition_results r JOIN competitions c ON c.id=r.competition_id
+                    WHERE c.status='PUBLISHED' GROUP BY band ORDER BY band
+                    """),
                 "activity", db.list("""
                     SELECT DATE_FORMAT(day,'%Y-%m-%d') date,kind,total FROM (
                         SELECT DATE(created_at) day,'USERS' kind,COUNT(*) total FROM users

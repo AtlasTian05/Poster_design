@@ -118,10 +118,12 @@ CREATE TABLE IF NOT EXISTS announcements (
  content TEXT NOT NULL,
  published TINYINT NOT NULL DEFAULT 0,
  author_id BIGINT NOT NULL,
+ cover_id BIGINT NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  FOREIGN KEY(competition_id) REFERENCES competitions(id),
  FOREIGN KEY(author_id) REFERENCES users(id),
+ CONSTRAINT fk_announcements_cover FOREIGN KEY(cover_id) REFERENCES stored_files(id) ON DELETE SET NULL,
  INDEX idx_announcements_competition(competition_id,published,updated_at)
 ) ENGINE=InnoDB;
 
@@ -166,7 +168,7 @@ CREATE TABLE IF NOT EXISTS work_likes (
 
 CREATE TABLE IF NOT EXISTS team_details (
  team_id BIGINT PRIMARY KEY,
- advisor VARCHAR(80) NOT NULL DEFAULT '',
+ advisor VARCHAR(800) NOT NULL DEFAULT '',
  FOREIGN KEY(team_id) REFERENCES teams(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -250,7 +252,7 @@ INSERT INTO users(id,username,display_name,role,password_hash) VALUES(22,'demo_a
 INSERT INTO users(id,username,display_name,role,password_hash) VALUES(23,'demo_artist18','时雨','PARTICIPANT','$2b$12$VEOhcakhdBVMaMPKmeX/B.gIratrzeWNCL2uoVItOxk9k1GLo1RsO');
 INSERT INTO users(id,username,display_name,role,password_hash) VALUES(24,'demo_judge3','文字与版式评审','JUDGE','$2b$12$VEOhcakhdBVMaMPKmeX/B.gIratrzeWNCL2uoVItOxk9k1GLo1RsO');
 INSERT INTO users(id,username,display_name,role,password_hash) VALUES(25,'demo_judge4','图形与叙事评审','JUDGE','$2b$12$VEOhcakhdBVMaMPKmeX/B.gIratrzeWNCL2uoVItOxk9k1GLo1RsO');
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(1,1,'catalog-cover-01.png','COVER',15793);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(1,1,'catalog-cover-01.png','COVER',264001);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(1,'城市共生 · 公益海报征集','公益','把步行、骑行与街角绿地串成一张共同生活的网络。以一个具体的城市公共空间为切入口，表现不同年龄、能力与生活方式的人如何平等共享城市。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -266,7 +268,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(2,1,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(3,1,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(3,1,'catalog-cover-02.png','COVER',16022);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(3,1,'catalog-cover-02.png','COVER',144963);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(2,'字里江南 · 字体设计季','字体','从桥、窗、船、雨与街巷的形态提炼汉字笔画。作品须包含原创标题字及其在海报上的应用，并在说明中交代字形构造和阅读顺序。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -282,7 +284,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(5,2,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(6,2,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(5,1,'catalog-cover-03.png','COVER',17735);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(5,1,'catalog-cover-03.png','COVER',280944);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(3,'绿色回响 · 可持续视觉','公益','围绕循环材料与低碳生活，将难以感知的资源消耗转化为可以理解的日常视觉。避免空泛口号，选择修补、回收或减少一次性用品中的一个场景。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -303,7 +305,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(8,3,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(9,3,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(7,1,'catalog-cover-04.png','COVER',17829);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(7,1,'catalog-cover-04.png','COVER',268428);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(4,'光影之间 · 影像海报展','影像','以自然光、投影或反射记录日常空间中的时间变化。可使用原创摄影与图形拼贴，强调影像来源、明暗关系与视觉叙事，不接受他人摄影直接套字。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -332,7 +334,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(11,4,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(12,4,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(10,1,'catalog-cover-05.png','COVER',15697);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(10,1,'catalog-cover-05.png','COVER',158862);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(5,'校园新声 · 青年创意计划','校园','从图书馆、社团、运动场或宿舍公共空间出发，表达一种可实施的校园生活改进。用清晰的视觉叙事呈现问题、行动与改变。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -345,7 +347,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(14,5,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(15,5,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(11,1,'catalog-cover-06.png','COVER',14730);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(11,1,'catalog-cover-06.png','COVER',180870);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(6,'纸上山海 · 文化海报设计','文化','以地方地貌、民间纹样或口述故事为素材，重新组织传统文化与当代阅读之间的关系。请在说明中标注参考线索，避免照搬现有文创图案。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -358,7 +360,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(17,6,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(18,6,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(12,1,'catalog-cover-07.png','COVER',20063);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(12,1,'catalog-cover-07.png','COVER',182570);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(7,'共创未来 · 青年视觉设计赛','校园','以未来校园为主题完成一张可被讨论、被使用的视觉提案。欢迎个人创作与团队合作，说明须区分创意来源、图形推演与最终应用。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -382,7 +384,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(20,7,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(21,7,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(14,1,'catalog-cover-08.png','COVER',14626);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(14,1,'catalog-cover-08.png','COVER',250236);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(8,'节气有形 · 东方时序海报季','文化','从一个节气的气候、物候和生活记忆出发，创作具有当代视觉语言的海报。避免二十四节气符号堆叠，突出时间、感官与地域经验的联系。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -438,7 +440,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(23,8,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(24,8,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(20,1,'catalog-cover-09.png','COVER',17756);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(20,1,'catalog-cover-09.png','COVER',223488);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(9,'无障碍的一天 · 包容性设计征集','公益','描绘一条真实可理解的无障碍生活路径，以导向、信息层级或公共设施为主题。注重对比度、可读性和尊重主体的表达，不将残障处境作为猎奇素材。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -494,7 +496,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(26,9,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(27,9,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(26,1,'catalog-cover-10.png','COVER',16723);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(26,1,'catalog-cover-10.png','COVER',142650);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(10,'字的骨骼 · 实验汉字设计展','字体','将汉字的结构、笔势与空间关系转化为实验性的视觉系统。提交海报同时说明字形推演方法，兼顾识别性与表达性，不以现成字体变形代替原创。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -550,7 +552,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(29,10,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(30,10,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(32,1,'catalog-cover-11.png','COVER',17670);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(32,1,'catalog-cover-11.png','COVER',255443);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(11,'蓝色边界 · 海洋保护主题赛','公益','聚焦海洋塑料、海岸生态或海洋声音中的一个具体议题。以因果关系清楚、视觉尺度准确的方式表达人与海洋的联系。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -606,7 +608,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(32,11,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(33,11,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(38,1,'catalog-cover-12.png','COVER',16649);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(38,1,'catalog-cover-12.png','COVER',199495);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(12,'夜行记 · 城市影像创作展','影像','通过原创影像与图形记录夜间城市的光、劳动与公共生活。注意被拍摄者隐私，突出夜间色温、空间层次与叙事节奏。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -662,7 +664,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(35,12,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(36,12,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(44,1,'catalog-cover-13.png','COVER',15094);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(44,1,'catalog-cover-13.png','COVER',92269);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(13,'校园印记 · 毕业视觉设计赛','校园','围绕毕业记忆中的一个地点、一件物品或一次相遇，创作可应用于校园展览的视觉作品。拒绝批量模板，展示叙事与视觉形式之间的关系。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -718,7 +720,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(38,13,'评审结果与作品展已开放','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(39,13,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(50,1,'catalog-cover-14.png','COVER',14786);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(50,1,'catalog-cover-14.png','COVER',203301);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(14,'非遗新译 · 传统纹样再设计','文化','选择一种民间纹样或工艺语言，分析其结构并作当代转译。作品说明需写清文化背景、参考资料与再设计的差异，不冒充非遗传承人授权。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -753,7 +755,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(41,14,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(42,14,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(55,1,'catalog-cover-15.png','COVER',22037);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(55,1,'catalog-cover-15.png','COVER',80350);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(15,'像素之外 · 数字生活视觉实验','影像','关注屏幕、界面与身体经验之间的关系，通过原创图形表达数字生活中的注意力、连接或边界。强调概念清晰而非单纯技术效果。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -788,7 +790,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(44,15,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(45,15,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(60,1,'catalog-cover-16.png','COVER',14568);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(60,1,'catalog-cover-16.png','COVER',110013);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(16,'把声音画出来 · 音乐海报计划','文化','选取一段自创节奏、环境声音或已获得授权的音乐，将节奏、音色和停顿转译为视觉结构。说明中解释声音与图形的对应关系。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -810,7 +812,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(47,16,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(48,16,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(64,1,'catalog-cover-17.png','COVER',19765);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(64,1,'catalog-cover-17.png','COVER',173902);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(17,'食物不浪费 · 日常公益设计赛','公益','以食堂、家庭厨房或社区餐桌为场景，提出一项减少食物浪费的具体行动。让视觉信息可读、行动建议可执行，避免羞辱性表达。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -832,7 +834,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(50,17,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(51,17,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(68,1,'catalog-cover-18.png','COVER',17791);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(68,1,'catalog-cover-18.png','COVER',144647);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(18,'校园导向 · 友好路线设计赛','校园','围绕新生到校、夜间通行或公共设施寻找设计一张导向主题海报。需要明确路径、地标和阅读顺序，让陌生使用者也能理解。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -854,7 +856,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 评审关注：主题回应、视觉表达、原创性与完成度。合格作品由两位评委独立评分，均分排序、同分并列；成绩与奖项在正式发布后冻结。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(53,18,'原创性与团队协作说明','请保留原创过程，团队投稿前核对成员；收藏不会自动报名。',1,1);
 INSERT INTO announcements(id,competition_id,title,content,published,author_id) VALUES(54,18,'后续展览安排（草稿）','这是一条未发布的演示公告。',0,1);
-INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(72,1,'catalog-cover-19.png','COVER',19666);
+INSERT INTO stored_files(id,owner_id,storage_key,purpose,byte_size) VALUES(72,1,'catalog-cover-19.png','COVER',93362);
 INSERT INTO competitions(id,title,category,description,deadline,cover_id,status,featured) VALUES(19,'留给时间的字 · 书写与字体征集','字体','从手写便签、家书或日常记录中提炼字形特征，设计一组具有情感与结构逻辑的标题字。说明参考来源与原创改造过程。
 
 投稿规范：原创 PNG/JPEG 海报，不超过 8 MB；个人或 2—4 人团队每场限投一份。团队由队长提交，提交后名单锁定。说明应包含设计立意、图形推演与素材来源。
@@ -880,7 +882,7 @@ INSERT INTO announcements(id,competition_id,title,content,published,author_id) V
 -- v5 demo content
 INSERT INTO platform_news(title,content,author_id,published,published_at,cover_id)
 SELECT '公开作品展开放浏览','作品展汇集已公布赛事的公开作品。可以按类别筛选或搜索作品名，打开作品可查看海报、设计说明和发布结果。',id,1,NOW(),
-       (SELECT id FROM stored_files WHERE storage_key='catalog-cover-10.png') FROM users WHERE username='admin';
+       NULL FROM users WHERE username='admin';
 -- Capture the current roster of awards published before this upgrade.
 INSERT INTO award_certificates(result_id,recipient_names)
 SELECT r.id,COALESCE((SELECT GROUP_CONCAT(m.display_name ORDER BY tm.joined_at,m.id SEPARATOR '、')
@@ -890,3 +892,149 @@ JOIN works w ON w.id=r.work_id JOIN entries e ON e.id=w.entry_id JOIN users u ON
 WHERE c.status='PUBLISHED' AND r.award_label<>''
   AND NOT EXISTS(SELECT 1 FROM award_certificates cert WHERE cert.result_id=r.id);
 COMMIT;
+
+-- Copy the editorial PNG files into APP_STORAGE and apply migrate-v7-announcement-covers.sql first.
+-- Registers only the stock assets and fills missing covers on the original published seed announcements.
+START TRANSACTION;
+SET @editorial_admin = (SELECT id FROM users WHERE username='admin' AND role='ADMIN');
+INSERT INTO stored_files(owner_id,storage_key,purpose,byte_size)
+SELECT @editorial_admin,media.storage_key,'COVER',media.byte_size
+FROM (
+    SELECT 'editorial-announcement-01-brief.png' AS storage_key,302847 AS byte_size
+    UNION ALL SELECT 'editorial-announcement-01-followup.png',188534
+    UNION ALL SELECT 'editorial-announcement-02-brief.png',139668
+    UNION ALL SELECT 'editorial-announcement-02-followup.png',218553
+    UNION ALL SELECT 'editorial-announcement-03-brief.png',231195
+    UNION ALL SELECT 'editorial-announcement-03-followup.png',243173
+    UNION ALL SELECT 'editorial-announcement-04-brief.png',260353
+    UNION ALL SELECT 'editorial-announcement-04-followup.png',130013
+    UNION ALL SELECT 'editorial-announcement-05-brief.png',242652
+    UNION ALL SELECT 'editorial-announcement-05-followup.png',170394
+    UNION ALL SELECT 'editorial-announcement-06-brief.png',298456
+    UNION ALL SELECT 'editorial-announcement-06-followup.png',226668
+    UNION ALL SELECT 'editorial-announcement-07-brief.png',246415
+    UNION ALL SELECT 'editorial-announcement-07-followup.png',145027
+    UNION ALL SELECT 'editorial-announcement-08-brief.png',290273
+    UNION ALL SELECT 'editorial-announcement-08-followup.png',277173
+    UNION ALL SELECT 'editorial-announcement-09-brief.png',275498
+    UNION ALL SELECT 'editorial-announcement-09-followup.png',241256
+    UNION ALL SELECT 'editorial-announcement-10-brief.png',173554
+    UNION ALL SELECT 'editorial-announcement-10-followup.png',212697
+    UNION ALL SELECT 'editorial-announcement-11-brief.png',299726
+    UNION ALL SELECT 'editorial-announcement-11-followup.png',249258
+    UNION ALL SELECT 'editorial-announcement-12-brief.png',229353
+    UNION ALL SELECT 'editorial-announcement-12-followup.png',212752
+    UNION ALL SELECT 'editorial-announcement-13-brief.png',307983
+    UNION ALL SELECT 'editorial-announcement-13-followup.png',143409
+    UNION ALL SELECT 'editorial-announcement-14-brief.png',138795
+    UNION ALL SELECT 'editorial-announcement-14-followup.png',188495
+    UNION ALL SELECT 'editorial-announcement-15-brief.png',108777
+    UNION ALL SELECT 'editorial-announcement-15-followup.png',85845
+    UNION ALL SELECT 'editorial-announcement-16-brief.png',263234
+    UNION ALL SELECT 'editorial-announcement-16-followup.png',162508
+    UNION ALL SELECT 'editorial-announcement-17-brief.png',230615
+    UNION ALL SELECT 'editorial-announcement-17-followup.png',182313
+    UNION ALL SELECT 'editorial-announcement-18-brief.png',204295
+    UNION ALL SELECT 'editorial-announcement-18-followup.png',285766
+    UNION ALL SELECT 'editorial-announcement-19-brief.png',241524
+    UNION ALL SELECT 'editorial-announcement-19-followup.png',200596
+    UNION ALL SELECT 'editorial-news-awards.png',248581
+    UNION ALL SELECT 'editorial-news-cross-device.png',169749
+    UNION ALL SELECT 'editorial-news-teams.png',176423
+    UNION ALL SELECT 'editorial-news-discovery.png',126051
+    UNION ALL SELECT 'editorial-news-gallery.png',195045
+) media
+LEFT JOIN stored_files existing ON existing.storage_key=media.storage_key
+WHERE @editorial_admin IS NOT NULL AND existing.id IS NULL;
+
+UPDATE announcements a
+JOIN competitions c ON c.id=a.competition_id
+JOIN stored_files original ON original.id=c.cover_id
+JOIN stored_files cover ON cover.storage_key=CONCAT('editorial-announcement-',
+       SUBSTRING(original.storage_key,15,2),
+       IF(a.title LIKE '创作与投稿须知 · %','-brief.png','-followup.png'))
+SET a.cover_id=cover.id, a.updated_at=a.updated_at
+WHERE a.author_id=@editorial_admin AND a.cover_id IS NULL AND a.published=1
+  AND original.storage_key REGEXP '^catalog-cover-(0[1-9]|1[0-9])[.]png$'
+  AND (a.title=CONCAT('创作与投稿须知 · ',SUBSTRING_INDEX(c.title,' · ',1))
+       OR a.title IN ('原创性与团队协作说明','评审结果与作品展已开放'));
+COMMIT;
+
+-- Apply to a demo database after creating its tables and administrator.
+-- Apply seed-editorial-covers.sql first to register the independent photos.
+-- Rerun serially to fill missing content or covers in the stock editorial data.
+CREATE TEMPORARY TABLE jianxing_editorial_news (
+    title VARCHAR(80) PRIMARY KEY,
+    content TEXT NOT NULL,
+    cover_key VARCHAR(120) NOT NULL
+) DEFAULT CHARACTER SET utf8mb4;
+
+INSERT INTO jianxing_editorial_news (title, content, cover_key) VALUES
+    ('评审结果和获奖证书在哪里查看',
+     '结果公布后，选手可在「我的参赛」查看作品均分、名次和奖项。获得奖项的选手可打开「我的证书」查看并下载电子证书，团队证书显示该作品发布时记录的成员信息。', 'editorial-news-awards.png'),
+    ('手机和电脑可以继续同一场参赛',
+     '手机端和浏览器端使用同一账号。外出时可以在手机上查看赛事、收藏和消息，回到电脑后继续完善设计说明。提交前请核对图片和作品标题。', 'editorial-news-cross-device.png'),
+    ('团队投稿前请确认成员名单',
+     '队长可在赛事详情创建队伍，通过邀请码或定向邀请添加成员。请在投稿前核对成员与指导教师信息。团队由队长统一提交，提交后成员名单锁定。', 'editorial-news-teams.png'),
+    ('发现赛事时先看征集状态与截止时间',
+     '在「发现赛事」中按类别或状态筛选，打开赛事详情可查看创作主题和投稿要求。收藏适合的赛事，方便稍后回看。赛事开放且未到截止时间时，可以从详情页开始投稿。', 'editorial-news-discovery.png'),
+    ('公开作品展开放浏览',
+     '作品展汇集已公布赛事的公开作品。可以按类别筛选或搜索作品名，打开作品可查看海报、设计说明和发布结果。', 'editorial-news-gallery.png');
+
+START TRANSACTION;
+
+SET @news_author_id = (
+    SELECT id FROM users WHERE role = 'ADMIN' AND enabled = 1
+    ORDER BY (username = 'admin') DESC, id LIMIT 1
+);
+
+UPDATE platform_news n JOIN jianxing_editorial_news seed ON seed.title=n.title
+SET n.content=seed.content, n.updated_at=n.updated_at
+WHERE n.title='公开作品展开放浏览'
+  AND n.content=CONCAT(seed.content,'站内展示的赛事、作品与奖项为课程样例。');
+
+INSERT INTO platform_news (title, content, author_id, published, published_at, cover_id)
+SELECT seed.title, seed.content, @news_author_id, 1, NOW(), cover.id
+FROM jianxing_editorial_news seed
+LEFT JOIN stored_files cover ON cover.storage_key=seed.cover_key AND cover.purpose='COVER'
+WHERE @news_author_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM platform_news existing WHERE existing.title = seed.title);
+
+UPDATE platform_news n
+JOIN jianxing_editorial_news seed ON seed.title=n.title AND seed.content=n.content
+JOIN stored_files cover ON cover.storage_key=seed.cover_key AND cover.purpose='COVER'
+LEFT JOIN stored_files old_cover ON old_cover.id=n.cover_id
+SET n.cover_id=cover.id, n.updated_at=n.updated_at
+WHERE n.author_id=@news_author_id
+  AND (n.cover_id IS NULL OR old_cover.storage_key IN (
+      'catalog-cover-04.png','catalog-cover-05.png','catalog-cover-07.png','catalog-cover-10.png','catalog-cover-15.png'));
+
+-- Retire only the unedited placeholder provided by the original demo seed.
+UPDATE platform_news
+SET published = 0, published_at = NULL
+WHERE title = '演示新闻：公开作品展已开放'
+  AND content = '本地演示作品展已开放，可浏览已发布作品和获奖结果。'
+  AND published = 1
+  AND author_id IN (SELECT id FROM users WHERE username = 'admin' AND role = 'ADMIN')
+  AND @news_author_id IS NOT NULL;
+
+SET @legacy_footer = '本赛事及投稿为本地课程演示的虚构样例，不代表真实征集活动。';
+UPDATE competitions
+SET description=TRIM(TRAILING CHAR(10) FROM REPLACE(description,@legacy_footer,''))
+WHERE RIGHT(description, CHAR_LENGTH(@legacy_footer))=@legacy_footer;
+
+UPDATE announcements
+SET content=TRIM(TRAILING CHAR(10) FROM REPLACE(content,@legacy_footer,'')), updated_at=updated_at
+WHERE title LIKE '创作与投稿须知 · %'
+  AND RIGHT(content, CHAR_LENGTH(@legacy_footer))=@legacy_footer;
+
+UPDATE announcements
+SET content=REPLACE(REPLACE(REPLACE(content,
+    '本场为虚构演示赛事。',''),
+    '本场虚构演示赛事已完成双评委评分','赛事已完成双评委评分'),
+    '，团队投稿前核对成员；收藏不会自动报名。','，团队投稿前核对成员。'), updated_at=updated_at
+WHERE title IN ('原创性与团队协作说明','评审结果与作品展已开放')
+  AND (content LIKE '本场为虚构演示赛事。%' OR content LIKE '本场虚构演示赛事已完成双评委评分%');
+
+COMMIT;
+DROP TEMPORARY TABLE jianxing_editorial_news;
