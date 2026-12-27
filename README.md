@@ -73,4 +73,4 @@ npm --prefix poster-design-uniapp run test:address
 
 ## 来源与许可
 
-本项目基于 [Poster_design v1](https://github.com/AtlasTian05/Poster_design/tree/v1) 改进，代码采用 [GNU GPL v3](LICENSE)。修改范围和图片授权见[来源说明](NOTICE.md)、[界面素材](docs/图片素材说明.md)与[赛事、新闻和公告配图](docs/editorial-image-credits.md)。
+相关代码开源至https://github.com/AtlasTian05/Poster_design.git（main 分支）。本项目基于 [Poster_design v1](https://github.com/AtlasTian05/Poster_design/tree/v1) 改进，代码采用 [GNU GPL v3](LICENSE)。修改范围和图片授权见[来源说明](NOTICE.md)、[界面素材](docs/图片素材说明.md)与[赛事、新闻和公告配图](docs/editorial-image-credits.md)。
